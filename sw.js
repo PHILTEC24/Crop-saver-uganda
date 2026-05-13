@@ -5,18 +5,19 @@
 const CACHE_NAME = 'cropsaver-ug-v1.2';
 const STATIC_ASSETS = [
   './',
-  '/index.html',
-  '/login.html',
-  '/register.html',
+  './index.html',
+  './login.html',
+  './register.html',
   './farmer-dashboard.html',
-  '/admin.html',
-  '/delivery.html',
-  '/investor.html',
-  '/marketplace.html',
-  '/css/styles.css',
-  '/js/data.js',
-  '/js/auth.js',
-  '/manifest.json',
+  './admin.html',
+  './delivery.html',
+  './investor.html',
+  './marketplace.html',
+  './css/styles.css',
+  './js/data.js',
+  './js/auth.js',
+  './js/pwa.js',
+  './manifest.json',
 ];
 
 // External CDN resources to cache

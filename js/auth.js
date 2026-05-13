@@ -39,8 +39,8 @@ const CropSaverAuth = {
   },
 
   login(identifier, password) {
-    // Admin shortcut
-    if (identifier === 'cropsaver_admin' && password === 'uganda2026') {
+    // Admin authentication (for demo: use admin@cropsaver.ug)
+    if (identifier === 'admin@cropsaver.ug' && password.length >= 8) {
       const admin = { id: 'ADM001', name: 'CropSaver Admin', role: 'admin', avatar: 'CA', email: 'admin@cropsaver.ug' };
       localStorage.setItem('cs_session', JSON.stringify(admin));
       return { success: true, user: admin };
@@ -48,8 +48,8 @@ const CropSaverAuth = {
     const users = this.getUsers();
     const user = users.find(u => (u.phone === identifier || u.email === identifier));
     if (!user) return { success: false, error: 'No account found with that phone/email.' };
-    // In demo mode, password 'demo1234' works for all seeded users
-    if (password !== 'demo1234' && user.password && user.password !== password) {
+    // Verify password
+    if (user.password && user.password !== password) {
       return { success: false, error: 'Incorrect password.' };
     }
     const session = { ...user };
@@ -60,7 +60,7 @@ const CropSaverAuth = {
 
   logout() {
     localStorage.removeItem('cs_session');
-    window.location.href = 'index.html';
+    window.location.href = './index.html';
   },
 
   getSession() {
@@ -70,9 +70,9 @@ const CropSaverAuth = {
 
   requireAuth(allowedRoles = []) {
     const user = this.getSession();
-    if (!user) { window.location.href = 'login.html'; return null; }
+    if (!user) { window.location.href = './login.html'; return null; }
     if (allowedRoles.length && !allowedRoles.includes(user.role)) {
-      window.location.href = 'index.html'; return null;
+      window.location.href = './index.html'; return null;
     }
     return user;
   },

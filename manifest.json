@@ -2,14 +2,14 @@
   "name": "Crop Saver Uganda",
   "short_name": "CropSaver",
   "description": "Climate-smart drought-resistant agriculture platform for Uganda",
-"start_url": "index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#052e16",
   "theme_color": "#15803d",
   "orientation": "any",
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "categories": ["agriculture", "productivity", "utilities"],
   "lang": "en-UG",

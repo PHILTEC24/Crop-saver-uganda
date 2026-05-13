@@ -47,10 +47,7 @@
         <span class="flex items-center gap-2 text-green-300"><i data-lucide="credit-card" class="w-4 h-4"></i> Mobile Money</span>
       </div>
     </div>
-    <div class="absolute right-8 top-1/2 -translate-y-1/2 hidden md:grid grid-cols-2 gap-2 opacity-80">
-      ${['SERENA 2 Millet','NABE 15 Cowpea','KATUMANI Maize','SANYA Cassava'].map(n=>`
-      <div class="bg-white/10 rounded-xl px-4 py-2 text-xs font-600 text-white/80">${n}</div>`).join('')}
-    </div>
+    <div id="hero-crops" class="absolute right-8 top-1/2 -translate-y-1/2 hidden md:grid grid-cols-2 gap-2 opacity-80"></div>
   </div>
 
   <!-- Filter Tabs -->
@@ -83,22 +80,7 @@
   <!-- How to Order -->
   <div class="bg-green-50 rounded-2xl p-8 mb-8">
     <h2 class="font-display font-700 text-gray-900 text-2xl mb-6 text-center">How to Order Seeds</h2>
-    <div class="grid md:grid-cols-4 gap-6">
-      ${[
-        { n:'01', icon:'user-plus', title:'Register or Sign In', desc:'Create your account in 2 minutes with your phone number.' },
-        { n:'02', icon:'sprout', title:'Choose Your Crop', desc:'Browse drought-resistant varieties recommended for your district.' },
-        { n:'03', icon:'credit-card', title:'Pay with Mobile Money', desc:'Secure payment via MTN MoMo or Airtel Money.' },
-        { n:'04', icon:'truck', title:'Track Delivery', desc:'Real-time GPS tracking. Get SMS updates until delivery.' },
-      ].map(s=>`
-      <div class="text-center">
-        <div class="w-12 h-12 rounded-xl bg-green-700 text-white flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="${s.icon}" class="w-5 h-5"></i>
-        </div>
-        <div class="text-green-600 font-800 text-xs mb-1">${s.n}</div>
-        <div class="font-700 text-gray-900 text-sm mb-1">${s.title}</div>
-        <div class="text-gray-500 text-xs">${s.desc}</div>
-      </div>`).join('')}
-    </div>
+    <div id="how-to-order" class="grid md:grid-cols-4 gap-6"></div>
   </div>
 </div>
 
@@ -109,6 +91,30 @@
 </div>
 
 <script>
+// Render hero crops
+const heroCrops = ['SERENA 2 Millet','NABE 15 Cowpea','KATUMANI Maize','SANYA Cassava'];
+document.getElementById('hero-crops').innerHTML = heroCrops.map(n=>
+  `<div class="bg-white/10 rounded-xl px-4 py-2 text-xs font-600 text-white/80">${n}</div>`
+).join('');
+
+// Render how to order steps
+const orderSteps = [
+  { n:'01', icon:'user-plus', title:'Register or Sign In', desc:'Create your account in 2 minutes with your phone number.' },
+  { n:'02', icon:'sprout', title:'Choose Your Crop', desc:'Browse drought-resistant varieties recommended for your district.' },
+  { n:'03', icon:'credit-card', title:'Pay with Mobile Money', desc:'Secure payment via MTN MoMo or Airtel Money.' },
+  { n:'04', icon:'truck', title:'Track Delivery', desc:'Real-time GPS tracking. Get SMS updates until delivery.' },
+];
+document.getElementById('how-to-order').innerHTML = orderSteps.map(s=>
+  `<div class="text-center">
+    <div class="w-12 h-12 rounded-xl bg-green-700 text-white flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+    </div>
+    <div class="text-green-600 font-800 text-xs mb-1">${s.n}</div>
+    <div class="font-700 text-gray-900 text-sm mb-1">${s.title}</div>
+    <div class="text-gray-500 text-xs">${s.desc}</div>
+  </div>`
+).join('');
+
 lucide.createIcons();
 const db = CropSaverDB;
 const utils = CropSaverUtils;

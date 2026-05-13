@@ -135,78 +135,19 @@
     <div class="inv-card p-6">
       <h3 class="font-display font-700 text-white text-lg mb-2">SDG Alignment</h3>
       <p class="text-white/40 text-sm mb-5">Crop Saver contributes directly to 6 of 17 UN Sustainable Development Goals.</p>
-      <div class="space-y-3">
-        ${[
-          { sdg:'SDG 1', name:'No Poverty', val:87, color:'#ef4444', desc:'12,847 families above poverty threshold' },
-          { sdg:'SDG 2', name:'Zero Hunger', val:94, color:'#f59e0b', desc:'34,500 hectares planted with drought crops' },
-          { sdg:'SDG 3', name:'Good Health', val:72, color:'#10b981', desc:'Nutrition-rich crops delivered to communities' },
-          { sdg:'SDG 8', name:'Economic Growth', val:65, color:'#3b82f6', desc:'48 traders, UGX 287M transactions' },
-          { sdg:'SDG 13', name:'Climate Action', val:89, color:'#8b5cf6', desc:'1,240t CO₂ equivalent avoided' },
-          { sdg:'SDG 15', name:'Life on Land', val:78, color:'#22c55e', desc:'Drought-resilient biodiversity maintained' },
-        ].map(s=>`
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <div class="flex items-center gap-2">
-              <span class="sdg-pill" style="background:${s.color}22;color:${s.color};border-color:${s.color}44">${s.sdg}</span>
-              <span class="text-white text-sm font-600">${s.name}</span>
-            </div>
-            <span class="text-white/60 text-sm font-700">${s.val}%</span>
-          </div>
-          <div class="h-1.5 bg-white/10 rounded-full overflow-hidden mb-1">
-            <div class="h-full rounded-full" style="width:${s.val}%;background:${s.color}"></div>
-          </div>
-          <div class="text-white/30 text-xs">${s.desc}</div>
-        </div>`).join('')}
-      </div>
+      <div id="sdg-content" class="space-y-3"></div>
     </div>
 
     <!-- Expansion Roadmap + Business Model -->
     <div class="space-y-5">
       <div class="inv-card p-6">
         <h3 class="font-display font-700 text-white text-lg mb-4">East Africa Expansion Roadmap</h3>
-        <div class="space-y-3">
-          ${[
-            { country:'🇺🇬 Uganda', status:'Live', detail:'21 districts, 12,847 farmers', color:'#4ade80', year:'2024' },
-            { country:'🇰🇪 Kenya', status:'Q4 2025', detail:'Arid & semi-arid lands — Turkana, Marsabit', color:'#fbbf24', year:'2025' },
-            { country:'🇹🇿 Tanzania', status:'2026', detail:'Dodoma, Singida regions', color:'#94a3b8', year:'2026' },
-            { country:'🇪🇹 Ethiopia', status:'2026', detail:'Oromia, SNNPR expansion', color:'#94a3b8', year:'2026' },
-            { country:'🌍 East Africa', status:'2027', detail:'Full regional platform', color:'#94a3b8', year:'2027' },
-          ].map(r=>`
-          <div class="flex items-center gap-3">
-            <span class="text-xl">${r.country.split(' ')[0]}</span>
-            <div class="flex-1">
-              <div class="flex items-center gap-2">
-                <span class="text-white font-600 text-sm">${r.country.slice(2)}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full font-700" style="background:${r.color}22;color:${r.color}">${r.status}</span>
-              </div>
-              <div class="text-white/30 text-xs">${r.detail}</div>
-            </div>
-          </div>`).join('')}
-        </div>
+        <div id="expansion-roadmap" class="space-y-3"></div>
       </div>
 
       <div class="inv-card p-6">
         <h3 class="font-display font-700 text-white text-lg mb-4">Revenue Model</h3>
-        <div class="space-y-2">
-          ${[
-            { stream:'Order Commissions (5%)', pct:45 },
-            { stream:'Delivery Fees', pct:25 },
-            { stream:'Premium Trader Subs', pct:15 },
-            { stream:'Analytics Licensing', pct:10 },
-            { stream:'Advertising', pct:5 },
-          ].map((r,i) => {
-            const colors = ['#4ade80','#fbbf24','#60a5fa','#a78bfa','#f87171'];
-            return `<div>
-              <div class="flex justify-between text-sm mb-1">
-                <span class="text-white/60">${r.stream}</span>
-                <span class="font-700 text-white/80">${r.pct}%</span>
-              </div>
-              <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                <div class="h-full rounded-full" style="width:${r.pct}%;background:${colors[i]}"></div>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>
+        <div id="revenue-model" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -231,14 +172,7 @@
     </div>
     <div class="inv-card p-6">
       <h3 class="font-display font-700 text-white mb-4">Farmer Satisfaction</h3>
-      <div class="space-y-3">
-        ${[['★★★★★ 5 stars',62],['★★★★☆ 4 stars',27],['★★★☆☆ 3 stars',8],['★★☆☆☆ 2 stars',3]].map(([l,v])=>`
-        <div>
-          <div class="flex justify-between text-xs mb-1"><span class="text-white/50">${l}</span><span class="text-white/70 font-700">${v}%</span></div>
-          <div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${v}%"></div></div>
-        </div>`).join('')}
-        <div class="text-center mt-2"><span class="metric-big" style="font-size:2rem;color:#fbbf24">4.6</span><div class="text-white/40 text-xs">avg rating from 1,087 reviews</div></div>
-      </div>
+      <div id="satisfaction-ratings" class="space-y-3"></div>
     </div>
     <div class="inv-card p-6">
       <h3 class="font-display font-700 text-white mb-4">Climate Metrics</h3>
@@ -273,6 +207,84 @@
 lucide.createIcons();
 const db = CropSaverDB;
 const utils = CropSaverUtils;
+
+// Render SDG content
+const sdgData = [
+  { sdg:'SDG 1', name:'No Poverty', val:87, color:'#ef4444', desc:'12,847 families above poverty threshold' },
+  { sdg:'SDG 2', name:'Zero Hunger', val:94, color:'#f59e0b', desc:'34,500 hectares planted with drought crops' },
+  { sdg:'SDG 3', name:'Good Health', val:72, color:'#10b981', desc:'Nutrition-rich crops delivered to communities' },
+  { sdg:'SDG 8', name:'Economic Growth', val:65, color:'#3b82f6', desc:'48 traders, UGX 287M transactions' },
+  { sdg:'SDG 13', name:'Climate Action', val:89, color:'#8b5cf6', desc:'1,240t CO₂ equivalent avoided' },
+  { sdg:'SDG 15', name:'Life on Land', val:78, color:'#22c55e', desc:'Drought-resilient biodiversity maintained' },
+];
+document.getElementById('sdg-content').innerHTML = sdgData.map(s=>`
+<div>
+  <div class="flex items-center justify-between mb-1">
+    <div class="flex items-center gap-2">
+      <span class="sdg-pill" style="background:${s.color}22;color:${s.color};border-color:${s.color}44">${s.sdg}</span>
+      <span class="text-white text-sm font-600">${s.name}</span>
+    </div>
+    <span class="text-white/60 text-sm font-700">${s.val}%</span>
+  </div>
+  <div class="h-1.5 bg-white/10 rounded-full overflow-hidden mb-1">
+    <div class="h-full rounded-full" style="width:${s.val}%;background:${s.color}"></div>
+  </div>
+  <div class="text-white/30 text-xs">${s.desc}</div>
+</div>`).join('');
+
+// Render expansion roadmap
+const expansionData = [
+  { country:'🇺🇬 Uganda', status:'Live', detail:'21 districts, 12,847 farmers', color:'#4ade80', year:'2024' },
+  { country:'🇰🇪 Kenya', status:'Q4 2025', detail:'Arid & semi-arid lands — Turkana, Marsabit', color:'#fbbf24', year:'2025' },
+  { country:'🇹🇿 Tanzania', status:'2026', detail:'Dodoma, Singida regions', color:'#94a3b8', year:'2026' },
+  { country:'🇪🇹 Ethiopia', status:'2026', detail:'Oromia, SNNPR expansion', color:'#94a3b8', year:'2026' },
+  { country:'🌍 East Africa', status:'2027', detail:'Full regional platform', color:'#94a3b8', year:'2027' },
+];
+document.getElementById('expansion-roadmap').innerHTML = expansionData.map(r=>`
+<div class="flex items-center gap-3">
+  <span class="text-xl">${r.country.split(' ')[0]}</span>
+  <div class="flex-1">
+    <div class="flex items-center gap-2">
+      <span class="text-white font-600 text-sm">${r.country.slice(2)}</span>
+      <span class="text-xs px-2 py-0.5 rounded-full font-700" style="background:${r.color}22;color:${r.color}">${r.status}</span>
+    </div>
+    <div class="text-white/30 text-xs">${r.detail}</div>
+  </div>
+</div>`).join('');
+
+// Render revenue model
+const revenueData = [
+  { stream:'Order Commissions (5%)', pct:45 },
+  { stream:'Delivery Fees', pct:25 },
+  { stream:'Premium Trader Subs', pct:15 },
+  { stream:'Analytics Licensing', pct:10 },
+  { stream:'Advertising', pct:5 },
+];
+const revenueColors = ['#4ade80','#fbbf24','#60a5fa','#a78bfa','#f87171'];
+document.getElementById('revenue-model').innerHTML = revenueData.map((r,i) => `
+<div>
+  <div class="flex justify-between text-sm mb-1">
+    <span class="text-white/60">${r.stream}</span>
+    <span class="font-700 text-white/80">${r.pct}%</span>
+  </div>
+  <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+    <div class="h-full rounded-full" style="width:${r.pct}%;background:${revenueColors[i]}"></div>
+  </div>
+</div>`).join('');
+
+// Render satisfaction ratings
+const satisfactionData = [
+  ['★★★★★ 5 stars', 62],
+  ['★★★★☆ 4 stars', 27],
+  ['★★★☆☆ 3 stars', 8],
+  ['★★☆☆☆ 2 stars', 3]
+];
+document.getElementById('satisfaction-ratings').innerHTML = satisfactionData.map(([l,v])=>`
+<div>
+  <div class="flex justify-between text-xs mb-1"><span class="text-white/50">${l}</span><span class="text-white/70 font-700">${v}%</span></div>
+  <div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${v}%"></div></div>
+</div>`).join('') + `
+<div class="text-center mt-2"><span class="metric-big" style="font-size:2rem;color:#fbbf24">4.6</span><div class="text-white/40 text-xs">avg rating from 1,087 reviews</div></div>`;
 
 // District heatmap
 const dh = document.getElementById('district-heat');
