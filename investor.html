@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investor Dashboard — Crop Saver Uganda</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<style>
+  body { background: #050f08; color: #e8fce8; }
+  .inv-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 20px; }
+  .inv-card-lit { background: rgba(34,197,94,.06); border: 1px solid rgba(34,197,94,.15); border-radius: 20px; }
+  .metric-big { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 3rem; line-height: 1; }
+  .ticker { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .ticker-up { background: rgba(34,197,94,.15); color: #4ade80; }
+  .ticker-down { background: rgba(239,68,68,.15); color: #f87171; }
+  .heat-high { background: rgba(239,68,68,.4); }
+  .heat-med { background: rgba(245,158,11,.3); }
+  .heat-low { background: rgba(34,197,94,.2); }
+  .sdg-pill { padding: 8px 16px; border-radius: 12px; font-size: 12px; font-weight: 700; border: 1px solid; }
+  canvas { max-width: 100%; }
+  .nav-inv { background: rgba(5,15,8,.9); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.06); }
+</style>
+</head>
+<body>
+<!-- Nav -->
+<nav class="nav-inv sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="logo-mark">🌱</div>
+      <div>
+        <div class="font-display font-800 text-white text-base">Crop Saver Uganda</div>
+        <div class="text-green-400 text-xs">Investor & NGO Intelligence Dashboard</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="ticker ticker-up"><i data-lucide="trending-up" class="w-3 h-3"></i> +23% MoM Growth</span>
+      <a href="index.html" class="btn btn-ghost text-green-300 text-sm"><i data-lucide="arrow-left" class="w-4 h-4"></i> Home</a>
+      <a href="admin.html" class="btn btn-primary btn-sm">Admin Panel</a>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+  <!-- Header + subtitle -->
+  <div class="mb-10 animate-fadeUp">
+    <div class="flex items-start justify-between flex-wrap gap-4">
+      <div>
+        <h1 class="font-display font-800 text-4xl text-white mb-2">Platform Impact Overview</h1>
+        <p class="text-green-300/60">Real-time analytics — Uganda Agricultural Intelligence — Last updated: May 2025</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="downloadReport()" class="btn btn-secondary btn-sm text-green-300" style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2)">
+          <i data-lucide="download" class="w-4 h-4"></i> Export Report
+        </button>
+        <button class="btn btn-primary btn-sm">
+          <i data-lucide="share-2" class="w-4 h-4"></i> Share
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mega KPIs -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="inv-card-lit p-6 animate-fadeUp delay-100">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-green-400/60 text-xs font-700 uppercase">Farmers Reached</span>
+        <i data-lucide="users" class="w-5 h-5 text-green-400"></i>
+      </div>
+      <div class="metric-big text-green-400">12,847</div>
+      <div class="ticker ticker-up mt-2"><i data-lucide="trending-up" class="w-3 h-3"></i> +23% this month</div>
+    </div>
+    <div class="inv-card p-6 animate-fadeUp delay-200">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-white/40 text-xs font-700 uppercase">Seed Orders</span>
+        <i data-lucide="package" class="w-5 h-5 text-amber-400"></i>
+      </div>
+      <div class="metric-big text-amber-400">3,456</div>
+      <div class="ticker ticker-up mt-2"><i data-lucide="trending-up" class="w-3 h-3"></i> +18% this month</div>
+    </div>
+    <div class="inv-card p-6 animate-fadeUp delay-300">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-white/40 text-xs font-700 uppercase">Hectares</span>
+        <i data-lucide="map" class="w-5 h-5 text-blue-400"></i>
+      </div>
+      <div class="metric-big text-blue-400">34.5K</div>
+      <div class="ticker ticker-up mt-2"><i data-lucide="trending-up" class="w-3 h-3"></i> Impacted</div>
+    </div>
+    <div class="inv-card p-6 animate-fadeUp delay-400">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-white/40 text-xs font-700 uppercase">Revenue (UGX)</span>
+        <i data-lucide="banknote" class="w-5 h-5 text-purple-400"></i>
+      </div>
+      <div class="metric-big text-purple-400">287M</div>
+      <div class="ticker ticker-up mt-2"><i data-lucide="trending-up" class="w-3 h-3"></i> Processed</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="grid md:grid-cols-3 gap-6 mb-8">
+    <div class="inv-card p-6 md:col-span-2">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display font-700 text-white text-lg">Order Volume — 7 Month Trend</h3>
+        <span class="ticker ticker-up"><i data-lucide="trending-up" class="w-3 h-3"></i> Strong Growth</span>
+      </div>
+      <canvas id="trend-chart" height="160"></canvas>
+    </div>
+    <div class="inv-card p-6">
+      <h3 class="font-display font-700 text-white text-lg mb-6">Crop Adoption Share</h3>
+      <canvas id="pie-chart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- District Heatmap -->
+  <div class="inv-card p-6 mb-8">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="font-display font-700 text-white text-lg">District Drought Risk & Farmer Activity</h3>
+      <div class="flex items-center gap-3 text-xs text-white/40">
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded heat-high inline-block"></span> High Risk</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded heat-med inline-block"></span> Medium</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded heat-low inline-block"></span> Lower</span>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" id="district-heat"></div>
+  </div>
+
+  <!-- SDG Impact + Expansion -->
+  <div class="grid md:grid-cols-2 gap-6 mb-8">
+    <!-- SDG -->
+    <div class="inv-card p-6">
+      <h3 class="font-display font-700 text-white text-lg mb-2">SDG Alignment</h3>
+      <p class="text-white/40 text-sm mb-5">Crop Saver contributes directly to 6 of 17 UN Sustainable Development Goals.</p>
+      <div class="space-y-3">
+        ${[
+          { sdg:'SDG 1', name:'No Poverty', val:87, color:'#ef4444', desc:'12,847 families above poverty threshold' },
+          { sdg:'SDG 2', name:'Zero Hunger', val:94, color:'#f59e0b', desc:'34,500 hectares planted with drought crops' },
+          { sdg:'SDG 3', name:'Good Health', val:72, color:'#10b981', desc:'Nutrition-rich crops delivered to communities' },
+          { sdg:'SDG 8', name:'Economic Growth', val:65, color:'#3b82f6', desc:'48 traders, UGX 287M transactions' },
+          { sdg:'SDG 13', name:'Climate Action', val:89, color:'#8b5cf6', desc:'1,240t CO₂ equivalent avoided' },
+          { sdg:'SDG 15', name:'Life on Land', val:78, color:'#22c55e', desc:'Drought-resilient biodiversity maintained' },
+        ].map(s=>`
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2">
+              <span class="sdg-pill" style="background:${s.color}22;color:${s.color};border-color:${s.color}44">${s.sdg}</span>
+              <span class="text-white text-sm font-600">${s.name}</span>
+            </div>
+            <span class="text-white/60 text-sm font-700">${s.val}%</span>
+          </div>
+          <div class="h-1.5 bg-white/10 rounded-full overflow-hidden mb-1">
+            <div class="h-full rounded-full" style="width:${s.val}%;background:${s.color}"></div>
+          </div>
+          <div class="text-white/30 text-xs">${s.desc}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Expansion Roadmap + Business Model -->
+    <div class="space-y-5">
+      <div class="inv-card p-6">
+        <h3 class="font-display font-700 text-white text-lg mb-4">East Africa Expansion Roadmap</h3>
+        <div class="space-y-3">
+          ${[
+            { country:'🇺🇬 Uganda', status:'Live', detail:'21 districts, 12,847 farmers', color:'#4ade80', year:'2024' },
+            { country:'🇰🇪 Kenya', status:'Q4 2025', detail:'Arid & semi-arid lands — Turkana, Marsabit', color:'#fbbf24', year:'2025' },
+            { country:'🇹🇿 Tanzania', status:'2026', detail:'Dodoma, Singida regions', color:'#94a3b8', year:'2026' },
+            { country:'🇪🇹 Ethiopia', status:'2026', detail:'Oromia, SNNPR expansion', color:'#94a3b8', year:'2026' },
+            { country:'🌍 East Africa', status:'2027', detail:'Full regional platform', color:'#94a3b8', year:'2027' },
+          ].map(r=>`
+          <div class="flex items-center gap-3">
+            <span class="text-xl">${r.country.split(' ')[0]}</span>
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-white font-600 text-sm">${r.country.slice(2)}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-700" style="background:${r.color}22;color:${r.color}">${r.status}</span>
+              </div>
+              <div class="text-white/30 text-xs">${r.detail}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="inv-card p-6">
+        <h3 class="font-display font-700 text-white text-lg mb-4">Revenue Model</h3>
+        <div class="space-y-2">
+          ${[
+            { stream:'Order Commissions (5%)', pct:45 },
+            { stream:'Delivery Fees', pct:25 },
+            { stream:'Premium Trader Subs', pct:15 },
+            { stream:'Analytics Licensing', pct:10 },
+            { stream:'Advertising', pct:5 },
+          ].map((r,i) => {
+            const colors = ['#4ade80','#fbbf24','#60a5fa','#a78bfa','#f87171'];
+            return `<div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-white/60">${r.stream}</span>
+                <span class="font-700 text-white/80">${r.pct}%</span>
+              </div>
+              <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full rounded-full" style="width:${r.pct}%;background:${colors[i]}"></div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Financial Projections -->
+  <div class="inv-card p-6 mb-8">
+    <h3 class="font-display font-700 text-white text-lg mb-6">3-Year Financial Projections (UGX Millions)</h3>
+    <canvas id="proj-chart" height="120"></canvas>
+  </div>
+
+  <!-- Bottom metrics row -->
+  <div class="grid md:grid-cols-3 gap-6 mb-10">
+    <div class="inv-card p-6">
+      <h3 class="font-display font-700 text-white mb-4">Delivery Performance</h3>
+      <div class="space-y-4">
+        <div class="text-center py-4"><div class="metric-big text-green-400">4.2</div><div class="text-white/40 text-sm">Avg delivery days</div></div>
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-white/5 rounded-xl p-3"><div class="text-green-400 font-800">94%</div><div class="text-white/30 text-xs">On-time rate</div></div>
+          <div class="bg-white/5 rounded-xl p-3"><div class="text-green-400 font-800">34</div><div class="text-white/30 text-xs">Active drivers</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="inv-card p-6">
+      <h3 class="font-display font-700 text-white mb-4">Farmer Satisfaction</h3>
+      <div class="space-y-3">
+        ${[['★★★★★ 5 stars',62],['★★★★☆ 4 stars',27],['★★★☆☆ 3 stars',8],['★★☆☆☆ 2 stars',3]].map(([l,v])=>`
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-white/50">${l}</span><span class="text-white/70 font-700">${v}%</span></div>
+          <div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${v}%"></div></div>
+        </div>`).join('')}
+        <div class="text-center mt-2"><span class="metric-big" style="font-size:2rem;color:#fbbf24">4.6</span><div class="text-white/40 text-xs">avg rating from 1,087 reviews</div></div>
+      </div>
+    </div>
+    <div class="inv-card p-6">
+      <h3 class="font-display font-700 text-white mb-4">Climate Metrics</h3>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between py-2 border-b border-white/5"><span class="text-white/50">Districts at High Drought Risk</span><span class="text-red-400 font-700">9</span></div>
+        <div class="flex justify-between py-2 border-b border-white/5"><span class="text-white/50">Districts at Medium Risk</span><span class="text-amber-400 font-700">7</span></div>
+        <div class="flex justify-between py-2 border-b border-white/5"><span class="text-white/50">Districts at Lower Risk</span><span class="text-green-400 font-700">5</span></div>
+        <div class="flex justify-between py-2 border-b border-white/5"><span class="text-white/50">Avg District Rainfall</span><span class="text-blue-400 font-700">628mm</span></div>
+        <div class="flex justify-between py-2"><span class="text-white/50">CO₂ Equivalent Saved</span><span class="text-green-400 font-700">1,240t</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call to action -->
+  <div class="inv-card-lit p-8 text-center">
+    <h2 class="font-display font-800 text-3xl text-white mb-3">Invest in Uganda's Agricultural Future</h2>
+    <p class="text-white/50 mb-6 max-w-xl mx-auto">Crop Saver Uganda is seeking strategic investors and NGO partners to accelerate expansion across East Africa and deepen climate resilience for 5M+ smallholder farmers.</p>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a href="mailto:invest@cropsaver.ug" class="btn btn-primary btn-lg"><i data-lucide="mail" class="w-5 h-5"></i> Contact Investment Team</a>
+      <button onclick="downloadReport()" class="btn btn-lg" style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15)">
+        <i data-lucide="file-text" class="w-5 h-5"></i> Download Pitch Deck
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-8 text-center text-white/20 text-xs pb-8">
+    © 2025 Crop Saver Uganda · All data is live platform analytics · Updated hourly
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+const db = CropSaverDB;
+const utils = CropSaverUtils;
+
+// District heatmap
+const dh = document.getElementById('district-heat');
+db.districts.forEach(d => {
+  const cls = d.droughtScore >= 24 ? 'heat-high' : d.droughtScore >= 18 ? 'heat-med' : 'heat-low';
+  const activity = db.analytics.districtActivity.find(a=>a.district===d.name);
+  dh.innerHTML += `
+  <div class="rounded-xl p-4 ${cls}">
+    <div class="font-700 text-white text-sm">${d.name}</div>
+    <div class="text-white/60 text-xs">${d.region}</div>
+    <div class="flex items-center justify-between mt-2">
+      <span class="text-white/80 text-xs font-700">${d.droughtScore}/30 drought</span>
+      ${activity ? `<span class="text-white/60 text-xs">${activity.farmers.toLocaleString()} farmers</span>` : ''}
+    </div>
+    <div class="mt-1 h-1 bg-white/20 rounded-full overflow-hidden">
+      <div class="h-full bg-white/60 rounded-full" style="width:${(d.droughtScore/30)*100}%"></div>
+    </div>
+  </div>`;
+});
+
+// Charts
+const a = db.analytics;
+setTimeout(() => {
+  // Trend
+  const tc = document.getElementById('trend-chart')?.getContext('2d');
+  if(tc) new Chart(tc, {
+    type:'line',
+    data:{ labels:a.monthlyOrders.map(m=>m.month), datasets:[
+      { label:'Orders', data:a.monthlyOrders.map(m=>m.orders), borderColor:'#4ade80', backgroundColor:'rgba(74,222,128,.08)', tension:.4, fill:true, pointBackgroundColor:'#4ade80', pointRadius:5, pointHoverRadius:7 }
+    ]},
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'rgba(255,255,255,.3)'}}, x:{grid:{display:false},ticks:{color:'rgba(255,255,255,.3)'}} } }
+  });
+
+  // Pie
+  const pc = document.getElementById('pie-chart')?.getContext('2d');
+  if(pc) new Chart(pc, {
+    type:'doughnut',
+    data:{
+      labels:a.topCrops.map(c=>c.name.split(' ').slice(0,2).join(' ')),
+      datasets:[{ data:a.topCrops.map(c=>c.orders), backgroundColor:['#4ade80','#fbbf24','#60a5fa','#a78bfa','#f87171'], borderWidth:0, hoverOffset:8 }]
+    },
+    options:{ responsive:true, cutout:'60%', plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,.6)',padding:12,font:{size:11}}}} }
+  });
+
+  // Projections
+  const prc = document.getElementById('proj-chart')?.getContext('2d');
+  if(prc) new Chart(prc, {
+    type:'bar',
+    data:{
+      labels:['2024 (Actual)','2025 (Est.)','2026 (Proj.)','2027 (Proj.)'],
+      datasets:[
+        { label:'Revenue', data:[287,680,1420,2800], backgroundColor:'rgba(74,222,128,.7)', borderRadius:8 },
+        { label:'Farmers', data:[12,28,60,120], backgroundColor:'rgba(251,191,36,.5)', borderRadius:8, yAxisID:'y2' },
+      ]
+    },
+    options:{
+      responsive:true, plugins:{legend:{labels:{color:'rgba(255,255,255,.6)'}}},
+      scales:{
+        y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'rgba(255,255,255,.3)'},title:{display:true,text:'Revenue (UGX M)',color:'rgba(255,255,255,.4)'}},
+        y2:{position:'right',grid:{display:false},ticks:{color:'rgba(251,191,36,.6)'},title:{display:true,text:'Farmers (000s)',color:'rgba(251,191,36,.4)'}},
+        x:{grid:{display:false},ticks:{color:'rgba(255,255,255,.3)'}},
+      }
+    }
+  });
+}, 200);
+
+function downloadReport() {
+  utils.showToast('Generating investor report PDF...', 'info');
+  setTimeout(() => utils.showToast('Report ready! Check downloads.', 'success'), 2000);
+}
+</script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

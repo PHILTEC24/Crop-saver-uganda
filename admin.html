@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Crop Saver Uganda</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<style>
+  .admin-sidebar { background: linear-gradient(180deg, #052e16 0%, #0a1f0e 100%); }
+  .admin-nav-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,.6); font-size:13px; font-weight:500; cursor:pointer; transition:all .2s; text-decoration:none; }
+  .admin-nav-item:hover { background:rgba(255,255,255,.08); color:#fff; }
+  .admin-nav-item.active { background:rgba(34,197,94,.2); color:#4ade80; }
+  .admin-nav-item svg { width:16px; height:16px; flex-shrink:0; }
+  .kpi-card { background:#fff; border-radius:16px; padding:20px; position:relative; overflow:hidden; }
+  .kpi-card::before { content:''; position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; opacity:.06; }
+  .kpi-green::before { background:#16a34a; }
+  .kpi-amber::before { background:#f59e0b; }
+  .kpi-blue::before { background:#3b82f6; }
+  .kpi-purple::before { background:#8b5cf6; }
+</style>
+</head>
+<body>
+<div id="offline-banner">📡 You are offline — Admin panel cached locally</div>
+
+<div class="flex h-screen overflow-hidden bg-gray-50">
+
+  <!-- ─── Admin Sidebar ────────────────────────────── -->
+  <aside class="admin-sidebar w-64 flex flex-col overflow-y-auto hide-mobile flex-shrink-0">
+    <div class="p-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="logo-mark">🌱</div>
+        <div>
+          <div class="font-display font-800 text-white text-base">Crop Saver</div>
+          <div class="text-green-400 text-xs font-600">Admin Panel</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin badge -->
+    <div class="px-4 py-3 border-b border-white/10">
+      <div class="flex items-center gap-3 bg-white/8 rounded-xl p-3">
+        <div class="w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center font-800 text-sm">CA</div>
+        <div>
+          <div class="text-white text-sm font-700">Admin</div>
+          <div class="text-green-300 text-xs">cropsaver_admin</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="p-3 flex-1 space-y-1">
+      <div class="text-white/30 text-xs font-700 uppercase px-3 py-2">Overview</div>
+      <a class="admin-nav-item active" onclick="adminPage('dashboard')"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a class="admin-nav-item" onclick="adminPage('analytics')"><i data-lucide="bar-chart-2"></i>Analytics</a>
+      <div class="text-white/30 text-xs font-700 uppercase px-3 py-2 mt-3">Management</div>
+      <a class="admin-nav-item" onclick="adminPage('crops')"><i data-lucide="sprout"></i>Crops</a>
+      <a class="admin-nav-item" onclick="adminPage('users')"><i data-lucide="users"></i>Users</a>
+      <a class="admin-nav-item" onclick="adminPage('orders')"><i data-lucide="package"></i>Orders</a>
+      <a class="admin-nav-item" onclick="adminPage('deliveries')"><i data-lucide="truck"></i>Deliveries</a>
+      <a class="admin-nav-item" onclick="adminPage('traders')"><i data-lucide="store"></i>Traders</a>
+      <div class="text-white/30 text-xs font-700 uppercase px-3 py-2 mt-3">Communication</div>
+      <a class="admin-nav-item" onclick="adminPage('notifications')"><i data-lucide="bell"></i>Notifications</a>
+      <a class="admin-nav-item" onclick="adminPage('alerts')"><i data-lucide="alert-triangle"></i>Weather Alerts</a>
+      <a class="admin-nav-item" onclick="adminPage('reviews')"><i data-lucide="star"></i>Reviews</a>
+      <div class="text-white/30 text-xs font-700 uppercase px-3 py-2 mt-3">Finance</div>
+      <a class="admin-nav-item" onclick="adminPage('payments')"><i data-lucide="credit-card"></i>Payments</a>
+      <a class="admin-nav-item" onclick="adminPage('reports')"><i data-lucide="file-text"></i>Reports</a>
+    </nav>
+
+    <div class="p-3 border-t border-white/10">
+      <a href="index.html" class="admin-nav-item"><i data-lucide="globe"></i>View Live Site</a>
+      <button onclick="CropSaverAuth.logout()" class="admin-nav-item w-full text-left"><i data-lucide="log-out"></i>Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- ─── Main ──────────────────────────────────────── -->
+  <main class="flex-1 overflow-y-auto">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+      <div>
+        <h1 id="admin-page-title" class="font-display font-700 text-gray-900 text-xl">Dashboard</h1>
+        <p class="text-gray-400 text-xs" id="admin-page-sub">Crop Saver Uganda — System Overview</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="online-status" class="flex items-center gap-2 text-xs font-600 text-green-700 bg-green-50 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-green-500"></span> System Online
+        </span>
+        <button onclick="adminPage('notifications')" class="btn btn-icon btn-ghost relative">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500"></span>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="showAddCropModal()">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Crop
+        </button>
+      </div>
+    </header>
+
+    <div id="admin-content" class="p-6"></div>
+  </main>
+</div>
+
+<!-- ─── Add/Edit Crop Modal ────────────────────────── -->
+<div id="crop-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+  <div class="absolute inset-0 bg-black/60" onclick="closeCropModal()"></div>
+  <div class="relative bg-white rounded-3xl w-full max-w-2xl z-10 overflow-y-auto max-h-[90vh] animate-fadeUp">
+    <div class="p-6 border-b flex items-center justify-between">
+      <h2 id="crop-modal-title" class="font-display font-800 text-xl">Add New Crop</h2>
+      <button onclick="closeCropModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-6" id="crop-modal-form"></div>
+  </div>
+</div>
+
+<!-- ─── Notification Modal ────────────────────────── -->
+<div id="notif-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+  <div class="absolute inset-0 bg-black/60" onclick="closeNotifModal()"></div>
+  <div class="relative bg-white rounded-3xl w-full max-w-md z-10 animate-fadeUp">
+    <div class="p-6 border-b flex items-center justify-between">
+      <h2 class="font-display font-800 text-xl">Send Notification</h2>
+      <button onclick="closeNotifModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div class="form-group"><label class="form-label">Target Audience</label>
+        <select class="form-input"><option>All Farmers</option><option>Karamoja District Farmers</option><option>Teso Region</option><option>All Traders</option><option>All Delivery Personnel</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Notification Title</label>
+        <input type="text" class="form-input" placeholder="e.g. Drought Alert for Karamoja">
+      </div>
+      <div class="form-group"><label class="form-label">Message</label>
+        <textarea class="form-input" rows="4" placeholder="Enter your message..."></textarea>
+      </div>
+      <div class="form-group"><label class="form-label">Channels</label>
+        <div class="flex gap-2 flex-wrap">
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" checked> In-App</label>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" checked> SMS</label>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox"> WhatsApp</label>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox"> Push</label>
+        </div>
+      </div>
+      <button onclick="sendNotification()" class="btn btn-primary w-full">
+        <i data-lucide="send" class="w-4 h-4"></i> Send Notification
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+
+// Auth guard
+let user = CropSaverAuth.getSession();
+if (!user || user.role !== 'admin') {
+  // Demo mode: allow access
+  user = { id: 'ADM001', name: 'CropSaver Admin', role: 'admin', avatar: 'CA' };
+  localStorage.setItem('cs_session', JSON.stringify(user));
+}
+
+const db = CropSaverDB;
+const utils = CropSaverUtils;
+
+// Local crop store (for admin edits)
+function getAdminCrops() {
+  const stored = localStorage.getItem('cs_admin_crops');
+  return stored ? JSON.parse(stored) : [...db.crops];
+}
+function saveAdminCrops(crops) {
+  localStorage.setItem('cs_admin_crops', JSON.stringify(crops));
+  db.crops = crops; // Update runtime
+}
+
+function adminPage(page) {
+  document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+  event?.target?.closest('.admin-nav-item')?.classList.add('active');
+  const titles = {
+    dashboard:'Dashboard', analytics:'Analytics', crops:'Crop Management',
+    users:'User Management', orders:'Order Management', deliveries:'Delivery Management',
+    traders:'Trader Management', notifications:'Notifications', alerts:'Weather Alerts',
+    reviews:'Reviews', payments:'Payment Records', reports:'Reports & Exports',
+  };
+  document.getElementById('admin-page-title').textContent = titles[page] || page;
+  document.getElementById('admin-content').innerHTML = '<div class="flex justify-center py-16"><div class="w-8 h-8 border-4 border-green-200 border-t-green-700 rounded-full animate-spin"></div></div>';
+  setTimeout(() => {
+    const el = document.getElementById('admin-content');
+    switch(page) {
+      case 'dashboard': renderDashboard(el); break;
+      case 'analytics': renderAnalytics(el); break;
+      case 'crops': renderCropsAdmin(el); break;
+      case 'users': renderUsers(el); break;
+      case 'orders': renderOrdersAdmin(el); break;
+      case 'deliveries': renderDeliveries(el); break;
+      case 'traders': renderTraders(el); break;
+      case 'notifications': renderNotifications(el); break;
+      case 'alerts': renderAlertsAdmin(el); break;
+      case 'reviews': renderReviews(el); break;
+      case 'payments': renderPayments(el); break;
+      case 'reports': renderReports(el); break;
+    }
+    lucide.createIcons();
+  }, 250);
+}
+
+// ─── DASHBOARD ─────────────────────────────────────────
+function renderDashboard(el) {
+  const a = db.analytics;
+  el.innerHTML = `
+  <div class="space-y-6 page">
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="kpi-card kpi-green">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-700 text-gray-500 uppercase">Total Farmers</span>
+          <div class="w-9 h-9 rounded-xl bg-green-100 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4 text-green-700"></i></div>
+        </div>
+        <div class="font-display font-800 text-3xl text-gray-900">${a.totalFarmers.toLocaleString()}</div>
+        <div class="flex items-center gap-1 mt-1 text-xs text-green-600 font-600">
+          <i data-lucide="trending-up" class="w-3 h-3"></i> +${a.monthlyGrowth}% this month
+        </div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-700 text-gray-500 uppercase">Total Orders</span>
+          <div class="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4 text-amber-700"></i></div>
+        </div>
+        <div class="font-display font-800 text-3xl text-gray-900">${a.totalOrders.toLocaleString()}</div>
+        <div class="text-xs text-amber-600 font-600 mt-1">Across 21 districts</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-700 text-gray-500 uppercase">Revenue (UGX)</span>
+          <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4 text-blue-700"></i></div>
+        </div>
+        <div class="font-display font-800 text-3xl text-gray-900">${(a.totalRevenue/1e6).toFixed(0)}M</div>
+        <div class="text-xs text-blue-600 font-600 mt-1">Seed transactions</div>
+      </div>
+      <div class="kpi-card kpi-purple">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-700 text-gray-500 uppercase">Avg Delivery</span>
+          <div class="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center"><i data-lucide="truck" class="w-4 h-4 text-purple-700"></i></div>
+        </div>
+        <div class="font-display font-800 text-3xl text-gray-900">${a.avgDeliveryDays}</div>
+        <div class="text-xs text-purple-600 font-600 mt-1">Days per delivery</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="card p-6">
+        <h3 class="font-display font-700 text-gray-900 mb-4">Monthly Orders Trend</h3>
+        <canvas id="orders-chart" height="180"></canvas>
+      </div>
+      <div class="card p-6">
+        <h3 class="font-display font-700 text-gray-900 mb-4">Top 5 Crops by Demand</h3>
+        <canvas id="crops-chart" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Recent Orders -->
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-700 text-gray-900">Recent Orders</h3>
+          <button onclick="adminPage('orders')" class="text-green-700 text-xs font-700">View all</button>
+        </div>
+        <div class="space-y-3">
+          ${db.orders.slice(0,4).map(o => `
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0">
+              <i data-lucide="package" class="w-3 h-3 text-green-700"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-700 text-gray-900 truncate">${o.farmerName} — ${o.cropName}</div>
+              <div class="text-xs text-gray-400">${o.quantity}kg • ${utils.formatDate(o.orderDate)}</div>
+            </div>
+            <span class="badge ${utils.statusBadge(o.status)}">${o.status}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- System Stats -->
+      <div class="card p-6">
+        <h3 class="font-display font-700 text-gray-900 mb-4">Platform Stats</h3>
+        <div class="space-y-4">
+          ${[
+            { label: 'Active Farmers', value: a.activeFarmers.toLocaleString(), total: a.totalFarmers, color: '#16a34a' },
+            { label: 'Crop Adoption Rate', value: a.cropAdoptionRate+'%', total: 100, color: '#f59e0b', isPercent: true },
+            { label: 'Verified Traders', value: a.traderCount, total: 60, color: '#3b82f6' },
+            { label: 'Active Drivers', value: a.driverCount, total: 50, color: '#8b5cf6' },
+          ].map(s => `
+          <div>
+            <div class="flex items-center justify-between text-sm mb-1">
+              <span class="font-600 text-gray-700">${s.label}</span>
+              <span class="font-800 text-gray-900">${s.value}</span>
+            </div>
+            <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${s.isPercent ? s.total : Math.round((parseInt(s.value)/s.total)*100)}%;background:${s.color}"></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card p-6">
+      <h3 class="font-display font-700 text-gray-900 mb-4">Quick Actions</h3>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="showAddCropModal()" class="btn btn-primary btn-sm"><i data-lucide="plus" class="w-4 h-4"></i> Add Crop</button>
+        <button onclick="document.getElementById('notif-modal').classList.remove('hidden')" class="btn btn-secondary btn-sm"><i data-lucide="bell" class="w-4 h-4"></i> Send Notification</button>
+        <button onclick="adminPage('reports')" class="btn btn-secondary btn-sm"><i data-lucide="download" class="w-4 h-4"></i> Export Report</button>
+        <button onclick="adminPage('users')" class="btn btn-secondary btn-sm"><i data-lucide="user-check" class="w-4 h-4"></i> Approve Users</button>
+        <button onclick="adminPage('alerts')" class="btn btn-secondary btn-sm"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Post Alert</button>
+      </div>
+    </div>
+  </div>`;
+
+  // Charts
+  setTimeout(() => {
+    const ordersCtx = document.getElementById('orders-chart')?.getContext('2d');
+    if (ordersCtx) {
+      new Chart(ordersCtx, {
+        type: 'line',
+        data: {
+          labels: a.monthlyOrders.map(m => m.month),
+          datasets: [{ label:'Orders', data: a.monthlyOrders.map(m => m.orders),
+            borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,.1)',
+            tension:.4, fill:true, pointBackgroundColor:'#16a34a', pointRadius:4 }]
+        },
+        options: { responsive:true, plugins:{ legend:{display:false} }, scales:{ y:{grid:{color:'#f3f4f6'}}, x:{grid:{display:false}} } }
+      });
+    }
+    const cropsCtx = document.getElementById('crops-chart')?.getContext('2d');
+    if (cropsCtx) {
+      new Chart(cropsCtx, {
+        type: 'bar',
+        data: {
+          labels: a.topCrops.map(c => c.name.split(' ').slice(0,2).join(' ')),
+          datasets: [{ label:'Orders', data: a.topCrops.map(c => c.orders),
+            backgroundColor: ['#16a34a','#f59e0b','#3b82f6','#8b5cf6','#ef4444'],
+            borderRadius:8 }]
+        },
+        options: { responsive:true, plugins:{ legend:{display:false} }, scales:{ y:{grid:{color:'#f3f4f6'}}, x:{grid:{display:false}} } }
+      });
+    }
+  }, 100);
+}
+
+// ─── ANALYTICS ──────────────────────────────────────────
+function renderAnalytics(el) {
+  const a = db.analytics;
+  el.innerHTML = `
+  <div class="space-y-6 page">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      ${[
+        { label:'Total Farmers', val: a.totalFarmers.toLocaleString(), icon:'users', c:'text-green-700', bg:'bg-green-100' },
+        { label:'Districts Active', val: a.districtsCovered, icon:'map-pin', c:'text-amber-700', bg:'bg-amber-100' },
+        { label:'Hectares Impacted', val:'34,500', icon:'map', c:'text-blue-700', bg:'bg-blue-100' },
+        { label:'CO₂ Saved (t)', val:'1,240', icon:'leaf', c:'text-purple-700', bg:'bg-purple-100' },
+      ].map(s => `
+      <div class="kpi-card">
+        <div class="w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center mb-3"><i data-lucide="${s.icon}" class="w-5 h-5 ${s.c}"></i></div>
+        <div class="font-display font-800 text-2xl text-gray-900">${s.val}</div>
+        <div class="text-xs text-gray-500 font-600 mt-1">${s.label}</div>
+      </div>`).join('')}
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="card p-6"><h3 class="font-display font-700 text-gray-900 mb-4">Orders Over Time</h3><canvas id="line-chart" height="200"></canvas></div>
+      <div class="card p-6"><h3 class="font-display font-700 text-gray-900 mb-4">Crop Demand Distribution</h3><canvas id="doughnut-chart" height="200"></canvas></div>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-display font-700 text-gray-900 mb-4">Top Districts by Farmer Activity</h3>
+      <div class="space-y-3">
+        ${a.districtActivity.map((d,i) => `
+        <div class="flex items-center gap-4">
+          <span class="w-6 text-xs font-800 text-gray-400">${i+1}</span>
+          <span class="w-24 text-sm font-600 text-gray-700">${d.district}</span>
+          <div class="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full bg-green-500 rounded-full" style="width:${Math.round((d.farmers/2000)*100)}%"></div>
+          </div>
+          <span class="text-sm font-700 text-gray-900 w-16 text-right">${d.farmers.toLocaleString()}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  setTimeout(() => {
+    const lc = document.getElementById('line-chart')?.getContext('2d');
+    if(lc) new Chart(lc, { type:'line', data:{ labels:a.monthlyOrders.map(m=>m.month), datasets:[{ label:'Orders', data:a.monthlyOrders.map(m=>m.orders), borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,.1)', tension:.4, fill:true }] }, options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{grid:{color:'#f3f4f6'}}, x:{grid:{display:false}} } } });
+    const dc = document.getElementById('doughnut-chart')?.getContext('2d');
+    if(dc) new Chart(dc, { type:'doughnut', data:{ labels: a.topCrops.map(c=>c.name.split(' ')[0]), datasets:[{ data:a.topCrops.map(c=>c.orders), backgroundColor:['#16a34a','#f59e0b','#3b82f6','#8b5cf6','#ef4444'], borderWidth:0 }] }, options:{ responsive:true, cutout:'65%', plugins:{ legend:{position:'right'} } } });
+  }, 100);
+}
+
+// ─── CROPS ADMIN ─────────────────────────────────────────
+function renderCropsAdmin(el) {
+  const crops = getAdminCrops();
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="flex items-center justify-between">
+      <div class="text-sm text-gray-500">${crops.length} crops in database</div>
+      <button onclick="showAddCropModal()" class="btn btn-primary btn-sm"><i data-lucide="plus" class="w-4 h-4"></i> Add New Crop</button>
+    </div>
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr>
+            <th>Crop Name</th><th>Category</th><th>Drought Score</th><th>Price/kg</th><th>Status</th><th>Rating</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${crops.map(c => `
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:${c.color}22">
+                    <i data-lucide="sprout" class="w-4 h-4" style="color:${c.color}"></i>
+                  </div>
+                  <div>
+                    <div class="font-700 text-gray-900 text-sm">${c.name}</div>
+                    <div class="text-xs text-gray-400">${c.localNames?.luganda || '—'}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-green text-xs">${c.category}</span></td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="w-16 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-green-500 rounded-full" style="width:${c.droughtScore}%"></div>
+                  </div>
+                  <span class="text-sm font-700">${c.droughtScore}</span>
+                </div>
+              </td>
+              <td class="font-700 text-sm">UGX ${c.seedPricePerKg.toLocaleString()}</td>
+              <td><span class="badge ${utils.statusBadge(c.status)}">${c.status}</span></td>
+              <td>
+                <div class="flex items-center gap-1">
+                  <span class="text-amber-400">★</span>
+                  <span class="text-sm font-600">${c.rating}</span>
+                  <span class="text-xs text-gray-400">(${c.reviews})</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <button onclick="editCrop('${c.id}')" class="btn btn-icon btn-ghost" title="Edit"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                  <button onclick="deleteCrop('${c.id}')" class="btn btn-icon btn-danger" title="Delete"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                </div>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── USERS ADMIN ─────────────────────────────────────────
+function renderUsers(el) {
+  const users = db.users;
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="flex items-center justify-between">
+      <div class="text-sm text-gray-500">${users.length} users registered (showing demo data)</div>
+      <div class="flex gap-2">
+        <button class="tab-btn active text-xs">All</button>
+        <button class="tab-btn text-xs">Farmers</button>
+        <button class="tab-btn text-xs">Traders</button>
+        <button class="tab-btn text-xs">Drivers</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>User</th><th>Role</th><th>District</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${users.map(u => `
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-green-700 text-white flex items-center justify-center font-800 text-xs">${u.avatar}</div>
+                  <div>
+                    <div class="font-700 text-gray-900 text-sm">${u.name}</div>
+                    <div class="text-xs text-gray-400">${u.email}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge ${u.role==='admin'?'badge-blue':u.role==='trader'?'badge-amber':u.role==='delivery'?'badge-purple':'badge-green'}">${u.role}</span></td>
+              <td class="text-sm">${u.districtName || '—'}</td>
+              <td class="text-sm text-gray-500">${utils.formatDate(u.joined)}</td>
+              <td><span class="badge ${u.verified?'badge-green':'badge-amber'}">${u.verified?'Verified':'Pending'}</span></td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <button class="btn btn-icon btn-ghost" title="View"><i data-lucide="eye" class="w-3 h-3"></i></button>
+                  <button class="btn btn-icon btn-ghost" title="Edit"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                  <button class="btn btn-icon btn-danger" title="Suspend"><i data-lucide="ban" class="w-3 h-3"></i></button>
+                </div>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── ORDERS ADMIN ────────────────────────────────────────
+function renderOrdersAdmin(el) {
+  const allOrders = [...db.orders, ...JSON.parse(localStorage.getItem('cs_orders')||'[]')];
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      ${[['pending','Pending',allOrders.filter(o=>o.status==='pending').length,'badge-amber'],
+         ['shipped','Shipped',allOrders.filter(o=>o.status==='shipped').length,'badge-blue'],
+         ['delivered','Delivered',allOrders.filter(o=>o.status==='delivered').length,'badge-green'],
+         ['total','Total',allOrders.length,'badge-purple']
+      ].map(([k,l,n,b])=>`<div class="card p-4 text-center"><div class="font-display font-800 text-2xl mb-1">${n}</div><span class="badge ${b} text-xs">${l}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Order ID</th><th>Farmer</th><th>Crop</th><th>Qty</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${allOrders.map(o => `
+            <tr>
+              <td class="font-700 text-green-700 text-xs">#${o.id.slice(-8)}</td>
+              <td class="text-sm font-600">${o.farmerName}</td>
+              <td class="text-sm">${o.cropName}</td>
+              <td class="text-sm font-700">${o.quantity}kg</td>
+              <td class="text-sm font-700 text-green-700">UGX ${o.totalPrice.toLocaleString()}</td>
+              <td><span class="badge ${utils.statusBadge(o.paymentStatus||'pending')}">${o.paymentStatus||'pending'}</span></td>
+              <td><span class="badge ${utils.statusBadge(o.status)}">${o.status}</span></td>
+              <td class="text-xs text-gray-400">${utils.formatDate(o.orderDate)}</td>
+              <td>
+                <select class="text-xs border rounded-lg px-2 py-1" onchange="updateOrderStatus('${o.id}',this.value)">
+                  <option value="pending" ${o.status==='pending'?'selected':''}>Pending</option>
+                  <option value="shipped" ${o.status==='shipped'?'selected':''}>Shipped</option>
+                  <option value="delivered" ${o.status==='delivered'?'selected':''}>Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── DELIVERIES ADMIN ────────────────────────────────────
+function renderDeliveries(el) {
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="grid md:grid-cols-3 gap-4">
+      ${db.orders.filter(o=>o.deliveryPersonId).map(o => `
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-700 text-sm text-gray-900">#${o.id.slice(-6)}</span>
+          <span class="badge ${utils.statusBadge(o.status)}">${o.status}</span>
+        </div>
+        <div class="space-y-2 text-sm">
+          <div class="flex gap-2"><i data-lucide="user" class="w-4 h-4 text-gray-400"></i><span>${o.farmerName}</span></div>
+          <div class="flex gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-gray-400"></i><span>${o.district}</span></div>
+          <div class="flex gap-2"><i data-lucide="truck" class="w-4 h-4 text-gray-400"></i><span>${o.deliveryPersonName}</span></div>
+          <div class="flex gap-2"><i data-lucide="package" class="w-4 h-4 text-gray-400"></i><span>${o.cropName} — ${o.quantity}kg</span></div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <!-- Map placeholder -->
+    <div class="map-placeholder h-80">
+      <i data-lucide="map" class="w-12 h-12 text-green-600"></i>
+      <div class="font-700 text-lg">Delivery Tracking Map</div>
+      <div class="text-sm text-green-700">OpenStreetMap integration — GPS live tracking</div>
+      <div class="text-xs text-green-600 mt-2">3 active deliveries across Uganda</div>
+    </div>
+  </div>`;
+}
+
+// ─── TRADERS ─────────────────────────────────────────────
+function renderTraders(el) {
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="flex items-center justify-between mb-2">
+      <div class="text-sm text-gray-500">${db.traders.length} verified traders</div>
+      <button class="btn btn-primary btn-sm"><i data-lucide="plus" class="w-4 h-4"></i> Add Trader</button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      ${db.traders.map(t => `
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center"><i data-lucide="store" class="w-5 h-5 text-amber-700"></i></div>
+            <div>
+              <div class="font-700 text-gray-900">${t.name}</div>
+              <div class="text-xs text-gray-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${t.location}</div>
+            </div>
+          </div>
+          <span class="badge ${t.verified?'badge-green':'badge-amber'}">${t.verified?'Verified':'Pending'}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center text-sm mb-3">
+          <div class="bg-gray-50 rounded-xl p-2"><div class="font-800 text-gray-900">${t.rating}</div><div class="text-xs text-gray-400">Rating</div></div>
+          <div class="bg-gray-50 rounded-xl p-2"><div class="font-800 text-gray-900">${t.crops.length}</div><div class="text-xs text-gray-400">Crops</div></div>
+          <div class="bg-gray-50 rounded-xl p-2"><div class="font-800 text-gray-900">${t.deliveryDays}d</div><div class="text-xs text-gray-400">Delivery</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm flex-1"><i data-lucide="eye" class="w-3 h-3"></i> View</button>
+          ${!t.verified ? `<button class="btn btn-primary btn-sm flex-1"><i data-lucide="check" class="w-3 h-3"></i> Approve</button>` : `<button class="btn btn-ghost btn-sm flex-1"><i data-lucide="pencil" class="w-3 h-3"></i> Edit</button>`}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── NOTIFICATIONS ───────────────────────────────────────
+function renderNotifications(el) {
+  el.innerHTML = `
+  <div class="space-y-5 page">
+    <button onclick="document.getElementById('notif-modal').classList.remove('hidden')" class="btn btn-primary">
+      <i data-lucide="send" class="w-4 h-4"></i> Send New Notification
+    </button>
+    <div class="card p-6">
+      <h3 class="font-display font-700 text-gray-900 mb-4">Recent Notifications Sent</h3>
+      <div class="space-y-3">
+        ${[
+          { title:'Drought Alert — Karamoja', audience:'Karamoja Farmers', sent:'2025-05-10', channels:'SMS, In-App', count:4821 },
+          { title:'New Crop: DAS NEEM Pearl Millet', audience:'All Farmers', sent:'2025-05-08', channels:'In-App, Push', count:12847 },
+          { title:'Rain Alert — Teso Region', audience:'Teso Farmers', sent:'2025-05-07', channels:'SMS, WhatsApp', count:3124 },
+        ].map(n => `
+        <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl">
+          <div class="w-9 h-9 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0"><i data-lucide="bell" class="w-4 h-4 text-green-700"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-700 text-gray-900 text-sm">${n.title}</div>
+            <div class="text-xs text-gray-400">${n.audience} • ${n.channels} • ${utils.formatDate(n.sent)}</div>
+          </div>
+          <div class="text-right text-sm"><div class="font-700 text-gray-900">${n.count.toLocaleString()}</div><div class="text-xs text-gray-400">reached</div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── WEATHER ALERTS ADMIN ─────────────────────────────────
+function renderAlertsAdmin(el) {
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="flex items-center justify-between">
+      <h3 class="font-display font-700 text-gray-900">Active Alerts</h3>
+      <button onclick="addAlertModal()" class="btn btn-primary btn-sm"><i data-lucide="plus" class="w-4 h-4"></i> Post Alert</button>
+    </div>
+    ${db.alerts.map(a => `
+    <div class="card p-5 flex items-start gap-4">
+      <div class="w-10 h-10 rounded-xl ${a.severity==='high'?'bg-red-100':'a.severity==="medium"?bg-blue-100':bg-green-100} flex items-center justify-center flex-shrink-0">
+        <i data-lucide="${a.icon||'bell'}" class="w-5 h-5 ${a.severity==='high'?'text-red-600':a.severity==='medium'?'text-blue-600':'text-green-600'}"></i>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="font-700 text-gray-900 text-sm uppercase">${a.type}</span>
+          <span class="badge ${a.severity==='high'?'badge-red':a.severity==='medium'?'badge-blue':'badge-green'}">${a.severity}</span>
+        </div>
+        <p class="text-gray-600 text-sm mb-2">${a.message}</p>
+        <div class="flex items-center gap-3 text-xs text-gray-400">
+          <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${a.districts.join(', ')}</span>
+          <span>${utils.formatDate(a.date)}</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-icon btn-ghost"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+        <button class="btn btn-icon btn-danger"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ─── REVIEWS ─────────────────────────────────────────────
+function renderReviews(el) {
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    ${db.reviews.map(r => `
+    <div class="card p-5 flex items-start gap-4">
+      <div class="w-10 h-10 rounded-full bg-green-700 text-white flex items-center justify-center font-800 text-sm flex-shrink-0">${r.farmerName.split(' ').map(n=>n[0]).join('')}</div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between mb-1">
+          <div>
+            <span class="font-700 text-gray-900">${r.farmerName}</span>
+            <span class="text-gray-400 text-sm ml-2">${r.district}</span>
+          </div>
+          <div class="flex items-center gap-1">${'★'.repeat(r.rating)}<span class="text-gray-300">${'★'.repeat(5-r.rating)}</span></div>
+        </div>
+        <div class="text-xs text-green-700 font-600 mb-2">${db.crops.find(c=>c.id===r.cropId)?.name || r.cropId}</div>
+        <p class="text-gray-600 text-sm">${r.comment}</p>
+        <div class="text-xs text-gray-400 mt-2">${utils.formatDate(r.date)}</div>
+      </div>
+      <div class="flex gap-2 flex-shrink-0">
+        <button class="btn btn-icon btn-ghost"><i data-lucide="check" class="w-3 h-3"></i></button>
+        <button class="btn btn-icon btn-danger"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ─── PAYMENTS ─────────────────────────────────────────────
+function renderPayments(el) {
+  el.innerHTML = `
+  <div class="space-y-4 page">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      ${[['Total Revenue','UGX 287.6M','#16a34a'],['Pending','UGX 4.2M','#f59e0b'],['Commissions','UGX 14.3M','#3b82f6'],['Refunds','UGX 0.8M','#ef4444']].map(([l,v,c])=>`
+      <div class="card p-4"><div class="text-xs text-gray-400 font-700 uppercase mb-1">${l}</div><div class="font-display font-800 text-xl" style="color:${c}">${v}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Transaction</th><th>Farmer</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${db.orders.map(o=>`
+            <tr>
+              <td class="font-700 text-xs text-green-700">#TXN${o.id.slice(-6)}</td>
+              <td class="font-600 text-sm">${o.farmerName}</td>
+              <td class="font-700 text-green-700 text-sm">UGX ${o.totalPrice.toLocaleString()}</td>
+              <td class="text-sm">${o.paymentMethod}</td>
+              <td><span class="badge ${utils.statusBadge(o.paymentStatus||'pending')}">${o.paymentStatus||'pending'}</span></td>
+              <td class="text-xs text-gray-400">${utils.formatDate(o.orderDate)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── REPORTS ─────────────────────────────────────────────
+function renderReports(el) {
+  el.innerHTML = `
+  <div class="space-y-5 page">
+    <div class="grid md:grid-cols-3 gap-4">
+      ${[
+        { title:'Monthly Farmers Report', desc:'User registrations, activity, district breakdown', icon:'users', color:'bg-green-50 text-green-700' },
+        { title:'Crop Demand Report', desc:'Orders per crop, revenue, trends', icon:'sprout', color:'bg-amber-50 text-amber-700' },
+        { title:'Delivery Performance', desc:'Driver stats, delivery times, success rates', icon:'truck', color:'bg-blue-50 text-blue-700' },
+        { title:'District Drought Analytics', desc:'Drought scores, rainfall, alerts by district', icon:'map', color:'bg-red-50 text-red-700' },
+        { title:'Revenue & Payments', desc:'Transaction history, commissions, refunds', icon:'banknote', color:'bg-purple-50 text-purple-700' },
+        { title:'SDG Impact Report', desc:'Farmers impacted, hectares, CO₂ saved', icon:'leaf', color:'bg-teal-50 text-teal-700' },
+      ].map(r=>`
+      <div class="card p-5">
+        <div class="w-10 h-10 rounded-xl ${r.color} flex items-center justify-center mb-3"><i data-lucide="${r.icon}" class="w-5 h-5"></i></div>
+        <h3 class="font-700 text-gray-900 text-base mb-1">${r.title}</h3>
+        <p class="text-gray-400 text-xs mb-4">${r.desc}</p>
+        <div class="flex gap-2">
+          <button onclick="utils.showToast('Generating PDF...','info')" class="btn btn-primary btn-sm flex-1"><i data-lucide="file-text" class="w-3 h-3"></i> PDF</button>
+          <button onclick="utils.showToast('Exporting CSV...','info')" class="btn btn-secondary btn-sm flex-1"><i data-lucide="download" class="w-3 h-3"></i> CSV</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── CROP MODAL (Add/Edit) ───────────────────────────────
+function showAddCropModal(cropId=null) {
+  const crop = cropId ? getAdminCrops().find(c=>c.id===cropId) : null;
+  document.getElementById('crop-modal-title').textContent = crop ? 'Edit Crop' : 'Add New Crop';
+  document.getElementById('crop-modal-form').innerHTML = `
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="form-group"><label class="form-label">Crop Name *</label><input id="cf-name" class="form-input" value="${crop?.name||''}"></div>
+    <div class="form-group"><label class="form-label">Category</label>
+      <select id="cf-cat" class="form-input">
+        ${['Cereal','Legume','Root Crop','Vegetable'].map(c=>`<option ${crop?.category===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Luganda Name</label><input id="cf-luganda" class="form-input" value="${crop?.localNames?.luganda||''}"></div>
+    <div class="form-group"><label class="form-label">Luo Name</label><input id="cf-luo" class="form-input" value="${crop?.localNames?.luo||''}"></div>
+    <div class="form-group"><label class="form-label">Drought Score (0–100)</label><input id="cf-drought" type="number" class="form-input" min="0" max="100" value="${crop?.droughtScore||80}"></div>
+    <div class="form-group"><label class="form-label">Survival Dry Days</label><input id="cf-drydays" type="number" class="form-input" value="${crop?.survivalDryDays||30}"></div>
+    <div class="form-group"><label class="form-label">Yield per Acre</label><input id="cf-yield" class="form-input" value="${crop?.yieldPerAcre||''}"></div>
+    <div class="form-group"><label class="form-label">Maturity (days)</label><input id="cf-maturity" type="number" class="form-input" value="${crop?.maturityDays||90}"></div>
+    <div class="form-group"><label class="form-label">Seed Price (UGX/kg)</label><input id="cf-price" type="number" class="form-input" value="${crop?.seedPricePerKg||10000}"></div>
+    <div class="form-group"><label class="form-label">Color (hex)</label><input id="cf-color" type="color" class="form-input h-11" value="${crop?.color||'#16a34a'}"></div>
+    <div class="form-group md:col-span-2"><label class="form-label">Description</label><textarea id="cf-desc" class="form-input" rows="3">${crop?.description||''}</textarea></div>
+    <div class="form-group"><label class="form-label">Planting Tips</label><textarea id="cf-plant" class="form-input" rows="2">${crop?.plantingTips||''}</textarea></div>
+    <div class="form-group"><label class="form-label">Irrigation Tips</label><textarea id="cf-irrigation" class="form-input" rows="2">${crop?.irrigationTips||''}</textarea></div>
+  </div>
+  <div class="flex gap-3 mt-6">
+    <button onclick="saveCrop('${cropId||''}')" class="btn btn-primary flex-1"><i data-lucide="save" class="w-4 h-4"></i> ${crop ? 'Update Crop' : 'Add Crop'}</button>
+    <button onclick="closeCropModal()" class="btn btn-secondary">Cancel</button>
+  </div>`;
+  document.getElementById('crop-modal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function saveCrop(cropId) {
+  const crops = getAdminCrops();
+  const data = {
+    id: cropId || 'CRP' + Date.now(),
+    name: document.getElementById('cf-name').value,
+    category: document.getElementById('cf-cat').value,
+    localNames: { luganda: document.getElementById('cf-luganda').value, luo: document.getElementById('cf-luo').value },
+    droughtScore: parseInt(document.getElementById('cf-drought').value),
+    survivalDryDays: parseInt(document.getElementById('cf-drydays').value),
+    yieldPerAcre: document.getElementById('cf-yield').value,
+    maturityDays: parseInt(document.getElementById('cf-maturity').value),
+    seedPricePerKg: parseInt(document.getElementById('cf-price').value),
+    color: document.getElementById('cf-color').value,
+    description: document.getElementById('cf-desc').value,
+    plantingTips: document.getElementById('cf-plant').value,
+    irrigationTips: document.getElementById('cf-irrigation').value,
+    rating: 4.0, reviews: 0, status: 'available', recommended: [], sellers: [],
+  };
+  if (cropId) {
+    const idx = crops.findIndex(c=>c.id===cropId);
+    if(idx>-1) crops[idx] = { ...crops[idx], ...data };
+  } else {
+    crops.push(data);
+  }
+  saveAdminCrops(crops);
+  closeCropModal();
+  utils.showToast(cropId ? 'Crop updated!' : 'Crop added!', 'success');
+  adminPage('crops');
+}
+
+function editCrop(id) { showAddCropModal(id); }
+function deleteCrop(id) {
+  if(!confirm('Delete this crop? This cannot be undone.')) return;
+  const crops = getAdminCrops().filter(c=>c.id!==id);
+  saveAdminCrops(crops);
+  utils.showToast('Crop deleted.', 'info');
+  adminPage('crops');
+}
+function closeCropModal() { document.getElementById('crop-modal').classList.add('hidden'); }
+
+function updateOrderStatus(orderId, status) {
+  utils.showToast(`Order ${orderId.slice(-8)} → ${status}`, 'success');
+}
+
+function sendNotification() {
+  closeNotifModal();
+  utils.showToast('Notification sent to farmers!', 'success');
+}
+function closeNotifModal() { document.getElementById('notif-modal').classList.add('hidden'); }
+function addAlertModal() { utils.showToast('Alert editor coming soon!', 'info'); }
+
+// Init
+adminPage('dashboard');
+</script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

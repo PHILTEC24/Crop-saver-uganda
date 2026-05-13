@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seed Marketplace — Crop Saver Uganda</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+</head>
+<body class="bg-gray-50">
+<div id="offline-banner">📡 Offline — Marketplace data cached</div>
+
+<!-- Top nav -->
+<nav class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+  <div class="flex items-center gap-4">
+    <a href="farmer-dashboard.html" class="btn btn-icon btn-ghost"><i data-lucide="arrow-left" class="w-5 h-5"></i></a>
+    <div class="flex items-center gap-3">
+      <div class="logo-mark">🌱</div>
+      <div><div class="font-display font-700 text-gray-900">Seed Marketplace</div><div class="text-green-600 text-xs">Verified traders · Best prices</div></div>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="relative hide-mobile">
+      <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+      <input type="text" id="market-search" class="form-input pl-10 py-2 w-56 text-sm" placeholder="Search crops or traders..." oninput="filterMarket()">
+    </div>
+    <a href="login.html" id="login-btn-nav" class="btn btn-primary btn-sm hide-mobile">
+      <i data-lucide="user" class="w-4 h-4"></i> Sign In to Order
+    </a>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+  <!-- Hero Banner -->
+  <div class="rounded-2xl p-8 mb-8 text-white relative overflow-hidden animate-fadeUp" style="background:linear-gradient(135deg,#052e16,#0f4a1e)">
+    <div class="relative z-10 max-w-xl">
+      <span class="badge bg-green-500/20 text-green-300 border-green-500/30 mb-3">Certified Seeds</span>
+      <h1 class="font-display font-800 text-3xl mb-2">Uganda's Largest<br>Drought-Resistant Seed Marketplace</h1>
+      <p class="text-white/60 mb-5">Compare prices from 5+ verified NARO-certified seed traders. Order with MTN MoMo. Delivered to your district.</p>
+      <div class="flex gap-3 flex-wrap text-sm">
+        <span class="flex items-center gap-2 text-green-300"><i data-lucide="shield-check" class="w-4 h-4"></i> NARO Certified</span>
+        <span class="flex items-center gap-2 text-green-300"><i data-lucide="truck" class="w-4 h-4"></i> 3–5 Day Delivery</span>
+        <span class="flex items-center gap-2 text-green-300"><i data-lucide="credit-card" class="w-4 h-4"></i> Mobile Money</span>
+      </div>
+    </div>
+    <div class="absolute right-8 top-1/2 -translate-y-1/2 hidden md:grid grid-cols-2 gap-2 opacity-80">
+      ${['SERENA 2 Millet','NABE 15 Cowpea','KATUMANI Maize','SANYA Cassava'].map(n=>`
+      <div class="bg-white/10 rounded-xl px-4 py-2 text-xs font-600 text-white/80">${n}</div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="flex gap-2 mb-6 flex-wrap">
+    <button class="tab-btn active" onclick="filterCat('all', this)">All Crops (${CropSaverDB.crops.length})</button>
+    <button class="tab-btn" onclick="filterCat('Cereal', this)">Cereals</button>
+    <button class="tab-btn" onclick="filterCat('Legume', this)">Legumes</button>
+    <button class="tab-btn" onclick="filterCat('Root Crop', this)">Root Crops</button>
+    <div class="ml-auto flex items-center gap-2 text-sm text-gray-500">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <select class="border rounded-lg px-2 py-1 text-sm" onchange="sortMarket(this.value)">
+        <option value="drought">Highest Drought Score</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="rating">Best Rated</option>
+        <option value="maturity">Fastest Maturity</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Crops Grid -->
+  <div id="market-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12"></div>
+
+  <!-- Traders Section -->
+  <div class="mb-12">
+    <h2 class="font-display font-700 text-gray-900 text-2xl mb-6">Verified Seed Traders</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5" id="traders-grid"></div>
+  </div>
+
+  <!-- How to Order -->
+  <div class="bg-green-50 rounded-2xl p-8 mb-8">
+    <h2 class="font-display font-700 text-gray-900 text-2xl mb-6 text-center">How to Order Seeds</h2>
+    <div class="grid md:grid-cols-4 gap-6">
+      ${[
+        { n:'01', icon:'user-plus', title:'Register or Sign In', desc:'Create your account in 2 minutes with your phone number.' },
+        { n:'02', icon:'sprout', title:'Choose Your Crop', desc:'Browse drought-resistant varieties recommended for your district.' },
+        { n:'03', icon:'credit-card', title:'Pay with Mobile Money', desc:'Secure payment via MTN MoMo or Airtel Money.' },
+        { n:'04', icon:'truck', title:'Track Delivery', desc:'Real-time GPS tracking. Get SMS updates until delivery.' },
+      ].map(s=>`
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-xl bg-green-700 text-white flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+        </div>
+        <div class="text-green-600 font-800 text-xs mb-1">${s.n}</div>
+        <div class="font-700 text-gray-900 text-sm mb-1">${s.title}</div>
+        <div class="text-gray-500 text-xs">${s.desc}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div id="mkt-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+  <div class="absolute inset-0 bg-black/50" onclick="closeMktModal()"></div>
+  <div class="relative bg-white rounded-3xl p-6 w-full max-w-md z-10 animate-fadeUp overflow-y-auto max-h-[90vh]" id="mkt-modal-content"></div>
+</div>
+
+<script>
+lucide.createIcons();
+const db = CropSaverDB;
+const utils = CropSaverUtils;
+
+// Check if logged in
+const session = CropSaverAuth.getSession();
+if(session) document.getElementById('login-btn-nav').style.display='none';
+
+// Build market grid
+function renderMarket(crops) {
+  const grid = document.getElementById('market-grid');
+  grid.innerHTML = crops.map(c=>`
+  <div class="card overflow-hidden group" data-cat="${c.category}" data-name="${c.name.toLowerCase()}">
+    <div class="relative h-44 flex flex-col justify-between p-4" style="background:linear-gradient(135deg,${c.color}18,${c.color}30)">
+      <div class="flex items-center justify-between">
+        <span class="category-chip text-white text-xs" style="background:${c.color}">${c.category}</span>
+        <span class="badge ${c.status==='limited'?'badge-amber':'badge-green'} text-xs">${c.status}</span>
+      </div>
+      <div>
+        <h3 class="font-display font-800 text-gray-900 text-lg leading-tight">${c.name}</h3>
+        <div class="text-xs text-gray-500 mt-1">
+          ${c.localNames.luganda ? `LG: ${c.localNames.luganda}` : ''} 
+          ${c.localNames.luo ? `· LO: ${c.localNames.luo}` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="p-5">
+      <!-- Drought meter -->
+      <div class="flex items-center justify-between text-xs mb-1">
+        <span class="text-gray-400 font-600">Drought Resistance</span>
+        <span class="font-800 text-green-700">${c.droughtScore}/100</span>
+      </div>
+      <div class="drought-meter mb-4"><div class="drought-meter-fill" style="width:${c.droughtScore}%"></div></div>
+
+      <div class="grid grid-cols-3 gap-2 text-xs mb-4">
+        <div class="text-center bg-gray-50 rounded-xl p-2">
+          <div class="font-800 text-gray-900">${c.survivalDryDays}d</div>
+          <div class="text-gray-400">Dry days</div>
+        </div>
+        <div class="text-center bg-gray-50 rounded-xl p-2">
+          <div class="font-800 text-gray-900">${c.yieldPerAcre}</div>
+          <div class="text-gray-400">Yield/acre</div>
+        </div>
+        <div class="text-center bg-gray-50 rounded-xl p-2">
+          <div class="font-800 text-gray-900">${c.maturityDays}d</div>
+          <div class="text-gray-400">Maturity</div>
+        </div>
+      </div>
+
+      <!-- Traders mini list -->
+      <div class="flex flex-wrap gap-1 mb-4">
+        ${c.sellers.slice(0,2).map(s=>`<span class="text-xs bg-green-50 text-green-700 px-2 py-1 rounded-lg font-600">${s}</span>`).join('')}
+        ${c.sellers.length>2?`<span class="text-xs text-gray-400 px-2 py-1">+${c.sellers.length-2} more</span>`:''}
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-display font-800 text-green-700 text-lg">UGX ${c.seedPricePerKg.toLocaleString()}</div>
+          <div class="text-xs text-gray-400">per kg · min 1kg</div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openDetail('${c.id}')" class="btn btn-secondary btn-sm"><i data-lucide="info" class="w-3 h-3"></i></button>
+          <button onclick="openOrder('${c.id}')" class="btn btn-primary btn-sm"><i data-lucide="shopping-cart" class="w-3 h-3"></i> Order</button>
+        </div>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+// Build traders
+function renderTraders() {
+  const tg = document.getElementById('traders-grid');
+  tg.innerHTML = db.traders.map(t=>`
+  <div class="card p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center">
+          <i data-lucide="store" class="w-5 h-5 text-amber-700"></i>
+        </div>
+        <div>
+          <div class="font-700 text-gray-900 text-sm">${t.name}</div>
+          <div class="text-xs text-gray-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${t.location}</div>
+        </div>
+      </div>
+      <span class="badge badge-green text-xs">Verified</span>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center text-xs mb-3">
+      <div class="bg-amber-50 rounded-xl py-2"><div class="font-800 text-amber-800">${t.rating}★</div><div class="text-gray-400">Rating</div></div>
+      <div class="bg-green-50 rounded-xl py-2"><div class="font-800 text-green-800">${t.crops.length}</div><div class="text-gray-400">Crops</div></div>
+      <div class="bg-blue-50 rounded-xl py-2"><div class="font-800 text-blue-800">${t.deliveryDays}d</div><div class="text-gray-400">Delivery</div></div>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-secondary btn-sm flex-1 text-xs"><i data-lucide="phone" class="w-3 h-3"></i> ${t.phone}</button>
+      <button class="btn btn-primary btn-sm flex-1 text-xs">View Products</button>
+    </div>
+  </div>`).join('');
+}
+
+renderMarket(db.crops);
+renderTraders();
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#market-grid [data-cat]').forEach(el=>{
+    el.style.display = cat==='all' || el.dataset.cat===cat ? '' : 'none';
+  });
+}
+
+function filterMarket() {
+  const q = document.getElementById('market-search').value.toLowerCase();
+  document.querySelectorAll('#market-grid [data-name]').forEach(el=>{
+    el.style.display = el.dataset.name.includes(q) ? '' : 'none';
+  });
+}
+
+function sortMarket(by) {
+  let crops = [...db.crops];
+  if(by==='drought') crops.sort((a,b)=>b.droughtScore-a.droughtScore);
+  else if(by==='price_asc') crops.sort((a,b)=>a.seedPricePerKg-b.seedPricePerKg);
+  else if(by==='price_desc') crops.sort((a,b)=>b.seedPricePerKg-a.seedPricePerKg);
+  else if(by==='rating') crops.sort((a,b)=>b.rating-a.rating);
+  else if(by==='maturity') crops.sort((a,b)=>a.maturityDays-b.maturityDays);
+  renderMarket(crops);
+  lucide.createIcons();
+}
+
+function openOrder(cropId) {
+  if(!CropSaverAuth.getSession()) {
+    document.getElementById('mkt-modal-content').innerHTML = `
+    <div class="text-center py-6">
+      <i data-lucide="lock" class="w-10 h-10 text-gray-300 mx-auto mb-3"></i>
+      <h3 class="font-display font-700 text-xl mb-2">Sign In to Order</h3>
+      <p class="text-gray-400 text-sm mb-5">Create a free account to order seeds and track deliveries.</p>
+      <div class="flex gap-3">
+        <a href="register.html" class="btn btn-primary flex-1">Register Free</a>
+        <a href="login.html" class="btn btn-secondary flex-1">Sign In</a>
+      </div>
+    </div>`;
+    document.getElementById('mkt-modal').classList.remove('hidden');
+    lucide.createIcons();
+    return;
+  }
+  const crop = db.crops.find(c=>c.id===cropId);
+  document.getElementById('mkt-modal-content').innerHTML = `
+  <button onclick="closeMktModal()" class="absolute top-4 right-4 btn btn-icon btn-ghost"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <h2 class="font-display font-800 text-xl mb-4">Order — ${crop.name}</h2>
+  <div class="space-y-4">
+    <div class="form-group"><label class="form-label">Quantity (kg)</label>
+      <input type="number" id="mkt-qty" class="form-input" value="5" min="1" onchange="calcMktTotal('${cropId}')">
+    </div>
+    <div class="form-group"><label class="form-label">Trader</label>
+      <select id="mkt-trader" class="form-input">${crop.sellers.map(s=>`<option>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label class="form-label">Payment</label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="border rounded-xl p-3 flex items-center gap-2 cursor-pointer has-[:checked]:border-green-500">
+          <input type="radio" name="mkt-pay" value="MTN MoMo" checked class="accent-green-700"> <span class="text-sm font-600">MTN MoMo</span>
+        </label>
+        <label class="border rounded-xl p-3 flex items-center gap-2 cursor-pointer has-[:checked]:border-green-500">
+          <input type="radio" name="mkt-pay" value="Airtel Money" class="accent-green-700"> <span class="text-sm font-600">Airtel Money</span>
+        </label>
+      </div>
+    </div>
+    <div class="bg-green-50 rounded-xl p-4 flex justify-between items-center">
+      <span class="font-700">Total</span>
+      <span id="mkt-total" class="font-display font-800 text-green-700 text-xl">UGX ${(crop.seedPricePerKg*5).toLocaleString()}</span>
+    </div>
+    <button onclick="placeMktOrder('${cropId}')" class="btn btn-primary w-full btn-lg">
+      <i data-lucide="shopping-cart" class="w-5 h-5"></i> Confirm Order
+    </button>
+  </div>`;
+  document.getElementById('mkt-modal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function openDetail(cropId) {
+  const crop = db.crops.find(c=>c.id===cropId);
+  document.getElementById('mkt-modal-content').innerHTML = `
+  <button onclick="closeMktModal()" class="absolute top-4 right-4 btn btn-icon btn-ghost"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <div class="mb-4" style="background:linear-gradient(135deg,${crop.color}18,${crop.color}30);border-radius:16px;padding:20px">
+    <span class="category-chip text-white text-xs mb-2 inline-block" style="background:${crop.color}">${crop.category}</span>
+    <h2 class="font-display font-800 text-2xl text-gray-900">${crop.name}</h2>
+    <div class="text-sm text-gray-500 mt-1">Luganda: ${crop.localNames.luganda} · Luo: ${crop.localNames.luo} · Ateso: ${crop.localNames.ateso}</div>
+  </div>
+  <div class="space-y-4 text-sm">
+    <p class="text-gray-600 leading-relaxed">${crop.description}</p>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-gray-50 rounded-xl p-3"><div class="text-gray-400 text-xs mb-1">Drought Score</div><div class="font-800 text-green-700 text-lg">${crop.droughtScore}/100</div></div>
+      <div class="bg-gray-50 rounded-xl p-3"><div class="text-gray-400 text-xs mb-1">Dry Day Tolerance</div><div class="font-800 text-lg">${crop.survivalDryDays} days</div></div>
+      <div class="bg-gray-50 rounded-xl p-3"><div class="text-gray-400 text-xs mb-1">Yield per Acre</div><div class="font-800 text-lg">${crop.yieldPerAcre}</div></div>
+      <div class="bg-gray-50 rounded-xl p-3"><div class="text-gray-400 text-xs mb-1">Maturity</div><div class="font-800 text-lg">${crop.maturityDays} days</div></div>
+    </div>
+    <div><div class="font-700 text-gray-900 mb-1">Planting Tips</div><p class="text-gray-500">${crop.plantingTips}</p></div>
+    <div><div class="font-700 text-gray-900 mb-1">Irrigation Tips</div><p class="text-gray-500">${crop.irrigationTips}</p></div>
+    <div><div class="font-700 text-gray-900 mb-1">Recommended Districts</div>
+      <div class="flex flex-wrap gap-1">${crop.recommended.map(r=>`<span class="badge badge-green text-xs">${r}</span>`).join('')}</div>
+    </div>
+    <div class="flex items-center justify-between pt-2">
+      <div class="font-display font-800 text-green-700 text-xl">UGX ${crop.seedPricePerKg.toLocaleString()}/kg</div>
+      <button onclick="closeMktModal();openOrder('${crop.id}')" class="btn btn-primary">Order Now</button>
+    </div>
+  </div>`;
+  document.getElementById('mkt-modal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function calcMktTotal(cropId) {
+  const crop = db.crops.find(c=>c.id===cropId);
+  const qty = parseInt(document.getElementById('mkt-qty')?.value)||1;
+  const tot = document.getElementById('mkt-total');
+  if(tot) tot.textContent = `UGX ${(crop.seedPricePerKg*qty).toLocaleString()}`;
+}
+
+function placeMktOrder(cropId) {
+  const session = CropSaverAuth.getSession();
+  const crop = db.crops.find(c=>c.id===cropId);
+  const qty = parseInt(document.getElementById('mkt-qty').value)||1;
+  const trader = document.getElementById('mkt-trader').value;
+  const payment = document.querySelector('input[name="mkt-pay"]:checked').value;
+  const order = { id:'ORD'+Date.now(), farmerId:session?.id||'GUEST', farmerName:session?.name||'Guest', cropId, cropName:crop.name, quantity:qty, totalPrice:crop.seedPricePerKg*qty, status:'pending', orderDate:new Date().toISOString().split('T')[0], traderName:trader, paymentMethod:payment, paymentStatus:'pending' };
+  const orders = JSON.parse(localStorage.getItem('cs_orders')||'[]');
+  orders.push(order);
+  localStorage.setItem('cs_orders', JSON.stringify(orders));
+  closeMktModal();
+  utils.showToast('Order placed! Check your farmer dashboard.', 'success');
+}
+
+function closeMktModal() { document.getElementById('mkt-modal').classList.add('hidden'); }
+lucide.createIcons();
+</script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

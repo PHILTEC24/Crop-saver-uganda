@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Crop Saver Uganda</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<style>
+  body { min-height:100vh; background:linear-gradient(160deg,#052e16 0%,#0f4a1e 50%,#1a2e0a 100%); }
+</style>
+</head>
+<body class="flex items-center justify-center px-4 py-12">
+<div class="w-full max-w-md">
+  <div class="text-center mb-8 animate-fadeUp">
+    <a href="index.html" class="inline-flex items-center gap-3">
+      <div class="logo-mark text-2xl" style="width:52px;height:52px">🌱</div>
+      <div class="text-left">
+        <div class="font-display font-800 text-white text-xl">Crop Saver Uganda</div>
+        <div class="text-green-400 text-sm">Join 12,847 farmers</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-2xl overflow-hidden animate-fadeUp delay-100">
+    <div class="flex border-b">
+      <a href="login.html" class="flex-1 py-4 text-center text-sm font-600 text-gray-400 hover:text-gray-600 transition">Sign In</a>
+      <button class="flex-1 py-4 text-sm font-700 text-green-700 border-b-2 border-green-700">Create Account</button>
+    </div>
+    <div class="p-8">
+      <div id="error-msg" class="hidden bg-red-50 text-red-700 rounded-xl p-3 mb-4 text-sm flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4"></i><span id="error-text"></span>
+      </div>
+      <form id="register-form" class="space-y-4">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="text" id="fullname" class="form-input pl-11" placeholder="Akello Grace" required minlength="3">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="relative">
+            <i data-lucide="phone" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="tel" id="phone" class="form-input pl-11" placeholder="+256 7XX XXX XXX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="email" id="email" class="form-input pl-11" placeholder="your@email.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">District</label>
+          <div class="relative">
+            <i data-lucide="map-pin" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <select id="district" class="form-input pl-11 appearance-none" required>
+              <option value="">Select your district...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Language</label>
+          <div class="flex gap-2 flex-wrap">
+            <label class="lang-pill active" id="lang-english"><input type="radio" name="language" value="english" checked class="hidden">English</label>
+            <label class="lang-pill" id="lang-luganda"><input type="radio" name="language" value="luganda" class="hidden">Luganda</label>
+            <label class="lang-pill" id="lang-luo"><input type="radio" name="language" value="luo" class="hidden">Luo</label>
+            <label class="lang-pill" id="lang-ateso"><input type="radio" name="language" value="ateso" class="hidden">Ateso</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="password" id="password" class="form-input pl-11" placeholder="Minimum 6 characters" required minlength="6">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="password" id="confirm-pwd" class="form-input pl-11" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <label class="flex items-start gap-3 text-sm cursor-pointer">
+          <input type="checkbox" id="agree" class="mt-0.5 rounded" required>
+          <span class="text-gray-600">I agree to the <a href="#" class="text-green-700 font-600">Terms of Service</a> and <a href="#" class="text-green-700 font-600">Privacy Policy</a></span>
+        </label>
+        <button type="submit" id="reg-btn" class="btn btn-primary w-full btn-lg">
+          <i data-lucide="user-plus" class="w-5 h-5"></i> Create My Account
+        </button>
+      </form>
+      <div class="mt-6 text-center text-sm text-gray-500">
+        Already have an account? <a href="login.html" class="text-green-700 font-700 hover:underline">Sign In</a>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mt-6 animate-fadeUp delay-200">
+    <a href="index.html" class="text-green-300/50 text-xs hover:text-green-300 transition flex items-center justify-center gap-1">
+      <i data-lucide="arrow-left" class="w-3 h-3"></i> Back to home
+    </a>
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+const db = CropSaverDB;
+
+// Populate districts
+const sel = document.getElementById('district');
+db.districts.forEach(d => {
+  sel.innerHTML += `<option value="${d.id}" data-name="${d.name}">${d.name} (${d.region})</option>`;
+});
+
+// Language pills
+document.querySelectorAll('.lang-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.lang-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+});
+
+function showError(msg) {
+  document.getElementById('error-text').textContent = msg;
+  document.getElementById('error-msg').classList.remove('hidden');
+}
+
+document.getElementById('register-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('reg-btn');
+  const pw = document.getElementById('password').value;
+  const cpw = document.getElementById('confirm-pwd').value;
+  if (pw !== cpw) { showError('Passwords do not match.'); return; }
+
+  const districtEl = document.getElementById('district');
+  const selectedOpt = districtEl.options[districtEl.selectedIndex];
+
+  btn.innerHTML = '<svg class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Creating account...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const result = CropSaverAuth.register({
+      name: document.getElementById('fullname').value,
+      phone: document.getElementById('phone').value,
+      email: document.getElementById('email').value,
+      district: districtEl.value,
+      districtName: selectedOpt.dataset.name,
+      language: document.querySelector('input[name="language"]:checked').value,
+      password: pw,
+    });
+    if (result.success) {
+      CropSaverAuth.login(document.getElementById('email').value, pw);
+      window.location.href = 'farmer-dashboard.html?new=1';
+    } else {
+      showError(result.error);
+      btn.innerHTML = '<i data-lucide="user-plus" class="w-5 h-5"></i> Create My Account';
+      btn.disabled = false;
+      lucide.createIcons();
+    }
+  }, 1000);
+});
+</script>
+</body>
+</html>

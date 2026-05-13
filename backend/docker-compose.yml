@@ -1,0 +1,108 @@
+# ============================================================
+# CROP SAVER UGANDA — Docker Configuration
+# ============================================================
+
+# docker-compose.yml
+version: '3.9'
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: cropsaver_db
+      POSTGRES_USER: cropsaver
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://cropsaver:${DB_PASSWORD}@db:5432/cropsaver_db
+      SECRET_KEY: ${SECRET_KEY}
+      DEBUG: "False"
+      ALLOWED_HOSTS: "localhost,cropsaver.ug,api.cropsaver.ug"
+      REDIS_URL: redis://redis:6379/0
+      MTN_MOMO_KEY: ${MTN_MOMO_KEY}
+      AIRTEL_MONEY_KEY: ${AIRTEL_MONEY_KEY}
+      FLUTTERWAVE_KEY: ${FLUTTERWAVE_KEY}
+      FIREBASE_KEY: ${FIREBASE_KEY}
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - media_files:/app/media
+    restart: unless-stopped
+    command: gunicorn cropsaver.wsgi:application --bind 0.0.0.0:8000 --workers 4
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./:/usr/share/nginx/html
+      - media_files:/usr/share/nginx/html/media
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  celery:
+    build:
+      context: ./backend
+    command: celery -A cropsaver worker --loglevel=info
+    environment:
+      DATABASE_URL: postgresql://cropsaver:${DB_PASSWORD}@db:5432/cropsaver_db
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  media_files:
+
+---
+# backend/Dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y libpq-dev gcc && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+RUN python manage.py collectstatic --noinput
+EXPOSE 8000
+
+---
+# backend/requirements.txt
+Django==4.2.9
+djangorestframework==3.14.0
+djangorestframework-simplejwt==5.3.1
+django-cors-headers==4.3.1
+psycopg2-binary==2.9.9
+gunicorn==21.2.0
+redis==5.0.1
+celery==5.3.4
+Pillow==10.2.0
+python-decouple==3.8
+dj-database-url==2.1.0
+whitenoise==6.6.0
+django-filter==23.5
+flutterwave-python==1.0.0
+africastalking==1.2.9
+firebase-admin==6.4.0

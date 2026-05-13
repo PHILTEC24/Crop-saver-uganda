@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crop Saver Uganda — Climate-Smart Agriculture</title>
+<meta name="description" content="Helping Ugandan smallholder farmers survive drought with AI-powered crop recommendations, seed delivery, and climate alerts.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15803d">
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<style>
+  body { background: #fff; }
+  .hero-bg {
+    background: linear-gradient(160deg, #052e16 0%, #0f4a1e 40%, #1a3a0a 70%, #2d1a00 100%);
+    min-height: 100vh; position: relative; overflow: hidden;
+  }
+  .hero-orb-1 {
+    position: absolute; width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(34,197,94,.18) 0%, transparent 70%);
+    top: -100px; right: -100px; pointer-events: none;
+  }
+  .hero-orb-2 {
+    position: absolute; width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,119,6,.12) 0%, transparent 70%);
+    bottom: 100px; left: 0; pointer-events: none;
+  }
+  .grid-pattern {
+    position: absolute; inset: 0; opacity: .04;
+    background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .section-green { background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%); }
+  .section-dark { background: linear-gradient(180deg, #052e16 0%, #0a1a0a 100%); }
+  .feature-icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--green-100);
+  }
+  .stat-number { font-family: 'Bricolage Grotesque', sans-serif; font-size: 3.5rem; font-weight: 800; line-height: 1; }
+  .crop-pill {
+    padding: 8px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    background: rgba(255,255,255,.1); color: rgba(255,255,255,.8);
+    border: 1px solid rgba(255,255,255,.15); backdrop-filter: blur(8px);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .district-card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 16px; padding: 20px; backdrop-filter: blur(10px);
+    transition: background 0.2s;
+  }
+  .district-card:hover { background: rgba(255,255,255,.1); }
+  .testimonial-card {
+    background: #fff; border-radius: 20px; padding: 28px;
+    box-shadow: 0 4px 30px rgba(0,0,0,.08);
+  }
+  .nav-desktop { backdrop-filter: blur(16px); background: rgba(5,46,22,.85); }
+  .scroll-indicator { animation: float 2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- Offline Banner -->
+<div id="offline-banner">
+  <span>📡 You are offline — Crop Saver still works!</span>
+</div>
+
+<!-- ─── Navigation ─────────────────────────────────────── -->
+<nav class="nav-desktop fixed top-0 left-0 right-0 z-50 border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="logo-mark text-xl">🌱</div>
+      <div>
+        <div class="font-display font-800 text-white text-lg leading-none">Crop Saver</div>
+        <div class="text-green-400 text-xs font-600">Uganda</div>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="#features" class="text-white/70 hover:text-white px-4 py-2 rounded-lg text-sm font-500 transition">Features</a>
+      <a href="#crops" class="text-white/70 hover:text-white px-4 py-2 rounded-lg text-sm font-500 transition">Crops</a>
+      <a href="#districts" class="text-white/70 hover:text-white px-4 py-2 rounded-lg text-sm font-500 transition">Districts</a>
+      <a href="#impact" class="text-white/70 hover:text-white px-4 py-2 rounded-lg text-sm font-500 transition">Impact</a>
+      <a href="#investors" class="text-white/70 hover:text-white px-4 py-2 rounded-lg text-sm font-500 transition">Investors</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="login.html" class="text-white/80 hover:text-white text-sm font-600 transition hide-mobile">Sign In</a>
+      <a href="register.html" class="btn btn-primary btn-sm">
+        <i data-lucide="sprout" class="w-4 h-4"></i> Get Started
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── Hero Section ──────────────────────────────────────── -->
+<section class="hero-bg flex flex-col items-center justify-center px-6 pt-32 pb-20 text-white">
+  <div class="grid-pattern"></div>
+  <div class="hero-orb-1"></div>
+  <div class="hero-orb-2"></div>
+
+  <div class="max-w-5xl mx-auto text-center relative z-10">
+    <!-- Alert pill -->
+    <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 rounded-full px-5 py-2 text-amber-300 text-sm font-600 mb-8 animate-fadeUp">
+      <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+      Karamoja drought alert: 35+ dry days expected
+    </div>
+
+    <h1 class="font-display text-5xl md:text-7xl font-800 leading-tight mb-6 animate-fadeUp delay-100">
+      Save Crops.<br>
+      <span class="text-green-400">Save Lives.</span><br>
+      <span class="text-amber-400">Feed Uganda.</span>
+    </h1>
+
+    <p class="text-white/70 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed animate-fadeUp delay-200">
+      AI-powered drought-resilient agriculture for smallholder farmers across Uganda. Get crop recommendations, order seeds, track deliveries — works even without internet.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-4 mb-14 animate-fadeUp delay-300">
+      <a href="register.html" class="btn btn-primary btn-lg">
+        <i data-lucide="user-plus" class="w-5 h-5"></i> Register as Farmer
+      </a>
+      <a href="farmer-dashboard.html" class="btn btn-lg" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)">
+        <i data-lucide="play-circle" class="w-5 h-5"></i> Try Demo
+      </a>
+      <a href="investor.html" class="btn btn-lg text-amber-300" style="background:rgba(217,119,6,.15);border:1px solid rgba(217,119,6,.25)">
+        <i data-lucide="bar-chart-2" class="w-5 h-5"></i> Investor View
+      </a>
+    </div>
+
+    <!-- Crop pills -->
+    <div class="flex flex-wrap justify-center gap-3 mb-14 animate-fadeUp delay-400" id="crop-pills"></div>
+
+    <!-- Dashboard preview -->
+    <div class="relative max-w-4xl mx-auto animate-fadeUp delay-500">
+      <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 shadow-2xl">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white/8 rounded-xl p-4 text-left">
+            <div class="text-green-400 text-xs font-700 uppercase mb-1">Farmers</div>
+            <div class="font-display text-2xl font-800">12,847</div>
+            <div class="text-white/50 text-xs mt-1">+23% this month</div>
+          </div>
+          <div class="bg-white/8 rounded-xl p-4 text-left">
+            <div class="text-amber-400 text-xs font-700 uppercase mb-1">Districts</div>
+            <div class="font-display text-2xl font-800">21</div>
+            <div class="text-white/50 text-xs mt-1">Drought-prone covered</div>
+          </div>
+          <div class="bg-white/8 rounded-xl p-4 text-left">
+            <div class="text-blue-400 text-xs font-700 uppercase mb-1">Crops</div>
+            <div class="font-display text-2xl font-800">12</div>
+            <div class="text-white/50 text-xs mt-1">Drought-resistant</div>
+          </div>
+          <div class="bg-white/8 rounded-xl p-4 text-left">
+            <div class="text-purple-400 text-xs font-700 uppercase mb-1">Orders</div>
+            <div class="font-display text-2xl font-800">3,456</div>
+            <div class="text-white/50 text-xs mt-1">Seed deliveries</div>
+          </div>
+        </div>
+      </div>
+      <!-- Floating cards -->
+      <div class="absolute -left-8 top-4 hidden md:block animate-float" style="animation-delay:.5s">
+        <div class="bg-white rounded-xl p-3 shadow-xl flex items-center gap-3 w-48">
+          <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-700">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+          </div>
+          <div><div class="text-xs font-700 text-gray-900">Delivery arrived!</div><div class="text-xs text-gray-500">NABE 15 Cowpea</div></div>
+        </div>
+      </div>
+      <div class="absolute -right-8 bottom-4 hidden md:block animate-float" style="animation-delay:1s">
+        <div class="bg-white rounded-xl p-3 shadow-xl flex items-center gap-3 w-48">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-700">
+            <i data-lucide="cloud-rain" class="w-4 h-4"></i>
+          </div>
+          <div><div class="text-xs font-700 text-gray-900">Rain Alert!</div><div class="text-xs text-gray-500">Plant within 3 days</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 scroll-indicator">
+      <i data-lucide="chevrons-down" class="w-6 h-6 text-white/30 mx-auto"></i>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Trust Bar ─────────────────────────────────────────── -->
+<div class="bg-green-900 py-5 px-6 border-y border-green-800">
+  <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-8 text-sm text-green-300 font-600">
+    <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-green-400"></i> NARO Certified Seeds</span>
+    <span class="flex items-center gap-2"><i data-lucide="wifi-off" class="w-4 h-4 text-green-400"></i> Works Offline</span>
+    <span class="flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-green-400"></i> All Devices</span>
+    <span class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-green-400"></i> 4 Languages</span>
+    <span class="flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4 text-green-400"></i> MTN MoMo & Airtel</span>
+  </div>
+</div>
+
+<!-- ─── Features ──────────────────────────────────────────── -->
+<section id="features" class="section-green py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <span class="badge badge-green mb-4">Platform Features</span>
+      <h2 class="font-display text-4xl md:text-5xl font-800 text-green-900 mb-4">Everything a farmer needs</h2>
+      <p class="text-gray-600 text-lg max-w-xl mx-auto">From drought prediction to seed delivery — one platform for climate-resilient agriculture.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="features-grid"></div>
+  </div>
+</section>
+
+<!-- ─── Crop Showcase ─────────────────────────────────────── -->
+<section id="crops" class="py-24 px-6 bg-white">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-4">
+      <div>
+        <span class="badge badge-green mb-3">Crop Database</span>
+        <h2 class="font-display text-4xl font-800 text-gray-900">12 Drought-Resistant Crops</h2>
+        <p class="text-gray-500 mt-2">NARO-certified, battle-tested in Uganda's harshest conditions.</p>
+      </div>
+      <a href="farmer-dashboard.html#crops" class="btn btn-primary">
+        View All Crops <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </a>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="crops-grid"></div>
+  </div>
+</section>
+
+<!-- ─── Districts ─────────────────────────────────────────── -->
+<section id="districts" class="section-dark py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <span class="badge badge-green mb-4">Coverage</span>
+      <h2 class="font-display text-4xl md:text-5xl font-800 text-white mb-4">21 Districts Covered</h2>
+      <p class="text-green-300/70 text-lg max-w-xl mx-auto">Targeting the most drought-vulnerable districts across Karamoja, Teso, Lango and beyond.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="districts-grid"></div>
+  </div>
+</section>
+
+<!-- ─── How it Works ──────────────────────────────────────── -->
+<section class="py-24 px-6 bg-white">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-16">
+      <span class="badge badge-green mb-4">Process</span>
+      <h2 class="font-display text-4xl font-800 text-gray-900">How Crop Saver Works</h2>
+    </div>
+    <div class="space-y-6" id="steps-list"></div>
+  </div>
+</section>
+
+<!-- ─── Impact Stats ───────────────────────────────────────── -->
+<section id="impact" class="section-green py-24 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16">
+      <span class="badge badge-green mb-4">Our Impact</span>
+      <h2 class="font-display text-4xl font-800 text-green-900">Real Impact, Real Farmers</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-6" id="impact-stats"></div>
+  </div>
+</section>
+
+<!-- ─── Investor Section ───────────────────────────────────── -->
+<section id="investors" class="py-24 px-6 bg-white">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+      <div>
+        <span class="badge badge-amber mb-4">For Investors & NGOs</span>
+        <h2 class="font-display text-4xl font-800 text-gray-900 mb-6">Invest in Climate-Resilient Agriculture</h2>
+        <p class="text-gray-600 mb-8 leading-relaxed">Uganda's smallholder farmers face existential drought risks. Crop Saver is the infrastructure layer that makes climate-smart farming accessible, measurable, and scalable across East Africa.</p>
+        <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="bg-green-50 rounded-xl p-4">
+            <div class="font-display text-2xl font-800 text-green-900">SDG 2</div>
+            <div class="text-sm text-green-700 font-600">Zero Hunger</div>
+          </div>
+          <div class="bg-green-50 rounded-xl p-4">
+            <div class="font-display text-2xl font-800 text-green-900">SDG 13</div>
+            <div class="text-sm text-green-700 font-600">Climate Action</div>
+          </div>
+          <div class="bg-green-50 rounded-xl p-4">
+            <div class="font-display text-2xl font-800 text-green-900">SDG 1</div>
+            <div class="text-sm text-green-700 font-600">No Poverty</div>
+          </div>
+          <div class="bg-green-50 rounded-xl p-4">
+            <div class="font-display text-2xl font-800 text-green-900">SDG 8</div>
+            <div class="text-sm text-green-700 font-600">Economic Growth</div>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <a href="investor.html" class="btn btn-primary">
+            <i data-lucide="bar-chart-2" class="w-4 h-4"></i> View Analytics Dashboard
+          </a>
+          <a href="docs/pitch-deck.html" class="btn btn-secondary">
+            <i data-lucide="download" class="w-4 h-4"></i> Pitch Deck
+          </a>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="bg-green-900 text-white rounded-2xl p-6">
+          <div class="font-display text-3xl font-800 text-green-400 mb-1">UGX 287M+</div>
+          <div class="text-green-300 font-600">Seed transactions processed</div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-amber-50 rounded-xl p-4 border border-amber-100">
+            <div class="font-display text-2xl font-800 text-amber-900">34,500</div>
+            <div class="text-sm text-amber-700 font-600">Hectares impacted</div>
+          </div>
+          <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+            <div class="font-display text-2xl font-800 text-blue-900">1,240t</div>
+            <div class="text-sm text-blue-700 font-600">CO₂ equivalent saved</div>
+          </div>
+        </div>
+        <div class="bg-gray-50 rounded-xl p-5">
+          <div class="text-sm font-700 text-gray-700 mb-3">East Africa Expansion Roadmap</div>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-green-500"></div><span class="text-gray-600">Uganda <span class="text-green-600 font-700">Live</span></span></div>
+            <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-amber-500"></div><span class="text-gray-600">Kenya <span class="text-amber-600 font-700">Q4 2025</span></span></div>
+            <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-gray-300"></div><span class="text-gray-600">Tanzania <span class="text-gray-500 font-700">2026</span></span></div>
+            <div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-gray-300"></div><span class="text-gray-600">Ethiopia <span class="text-gray-500 font-700">2026</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── User Types ─────────────────────────────────────────── -->
+<section class="section-green py-24 px-6">
+  <div class="max-w-5xl mx-auto text-center">
+    <span class="badge badge-green mb-4">Dashboards</span>
+    <h2 class="font-display text-4xl font-800 text-green-900 mb-4">A Dashboard for Everyone</h2>
+    <p class="text-gray-600 mb-12">Tailored experiences for every stakeholder in the agricultural supply chain.</p>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6" id="user-types"></div>
+  </div>
+</section>
+
+<!-- ─── Footer ────────────────────────────────────────────── -->
+<footer class="section-dark py-16 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-8 mb-12">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="logo-mark">🌱</div>
+          <div><div class="font-display font-800 text-white text-lg">Crop Saver</div><div class="text-green-400 text-xs">Uganda</div></div>
+        </div>
+        <p class="text-green-300/60 text-sm leading-relaxed">Climate-resilient agriculture platform for smallholder farmers in drought-prone Uganda.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-700 text-sm mb-4">Platform</h4>
+        <ul class="space-y-2 text-sm text-green-300/60">
+          <li><a href="farmer-dashboard.html" class="hover:text-green-300 transition">Farmer Dashboard</a></li>
+          <li><a href="marketplace.html" class="hover:text-green-300 transition">Seed Marketplace</a></li>
+          <li><a href="delivery.html" class="hover:text-green-300 transition">Delivery Tracking</a></li>
+          <li><a href="admin.html" class="hover:text-green-300 transition">Admin Panel</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-700 text-sm mb-4">Resources</h4>
+        <ul class="space-y-2 text-sm text-green-300/60">
+          <li><a href="#" class="hover:text-green-300 transition">Farming Guides</a></li>
+          <li><a href="#" class="hover:text-green-300 transition">Weather Alerts</a></li>
+          <li><a href="investor.html" class="hover:text-green-300 transition">Impact Reports</a></li>
+          <li><a href="#" class="hover:text-green-300 transition">API Documentation</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-700 text-sm mb-4">Contact</h4>
+        <ul class="space-y-2 text-sm text-green-300/60">
+          <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> info@cropsaver.ug</li>
+          <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> +256 700 CROP-UG</li>
+          <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> Kampala, Uganda</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-green-900 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-green-300/40 text-sm">
+      <span>© 2025 Crop Saver Uganda. All rights reserved.</span>
+      <div class="flex gap-4">
+        <span>Made with ❤️ for Uganda's farmers</span>
+      </div>
+      <div class="flex gap-4">
+        <a href="admin.html" class="hover:text-green-300 transition">Admin Login</a>
+        <a href="#" class="hover:text-green-300 transition">Privacy</a>
+        <a href="#" class="hover:text-green-300 transition">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+lucide.createIcons();
+
+// Redirect if already logged in
+const session = CropSaverAuth.getSession();
+if (session) {
+  const redirect = {
+    farmer: 'farmer-dashboard.html',
+    admin: 'admin.html',
+    delivery: 'delivery.html',
+    trader: 'marketplace.html',
+  };
+  // Only redirect if user visits index
+}
+
+const db = CropSaverDB;
+
+// Crop Pills
+const pillsEl = document.getElementById('crop-pills');
+db.crops.slice(0,8).forEach(c => {
+  pillsEl.innerHTML += `<span class="crop-pill"><span style="background:${c.color};width:8px;height:8px;border-radius:50%;display:inline-block"></span>${c.name}</span>`;
+});
+
+// Features Grid
+const features = [
+  { icon: 'brain-circuit', title: 'AI Crop Recommendations', desc: 'Personalized drought-resistant crop suggestions based on your district, soil, and rainfall data.', color: 'bg-green-100 text-green-700' },
+  { icon: 'wifi-off', title: 'Works Offline', desc: 'Full functionality without internet. Data syncs automatically when connectivity returns.', color: 'bg-blue-100 text-blue-700' },
+  { icon: 'cloud-sun-rain', title: 'Weather Alerts', desc: 'Real-time drought warnings, rain forecasts, and planting window notifications via SMS & WhatsApp.', color: 'bg-amber-100 text-amber-700' },
+  { icon: 'shopping-bag', title: 'Seed Marketplace', desc: 'Order certified seeds from verified traders. Compare prices, ratings, and delivery times.', color: 'bg-purple-100 text-purple-700' },
+  { icon: 'truck', title: 'Delivery Tracking', desc: 'Real-time GPS delivery tracking with estimated arrival times and driver communication.', color: 'bg-red-100 text-red-700' },
+  { icon: 'smartphone', title: 'Mobile-First PWA', desc: 'Works on any smartphone, tablet, or low-end device. Install as app — no app store needed.', color: 'bg-teal-100 text-teal-700' },
+  { icon: 'message-circle', title: '4 Language Support', desc: 'Full support for English, Luganda, Luo, and Ateso. Accessible for low-literacy users.', color: 'bg-pink-100 text-pink-700' },
+  { icon: 'credit-card', title: 'Mobile Payments', desc: 'MTN MoMo, Airtel Money, Flutterwave. Pay securely right from your phone.', color: 'bg-indigo-100 text-indigo-700' },
+  { icon: 'bar-chart-2', title: 'Analytics Dashboard', desc: 'Detailed analytics for investors, NGOs and government agencies on adoption and impact.', color: 'bg-orange-100 text-orange-700' },
+];
+const fg = document.getElementById('features-grid');
+features.forEach((f,i) => {
+  fg.innerHTML += `<div class="card p-6 animate-fadeUp" style="animation-delay:${i*0.05}s">
+    <div class="feature-icon ${f.color} mb-4"><i data-lucide="${f.icon}" class="w-6 h-6"></i></div>
+    <h3 class="font-display font-700 text-gray-900 text-lg mb-2">${f.title}</h3>
+    <p class="text-gray-500 text-sm leading-relaxed">${f.desc}</p>
+  </div>`;
+});
+
+// Crops Grid (show first 6)
+const cg = document.getElementById('crops-grid');
+db.crops.slice(0,6).forEach(c => {
+  cg.innerHTML += `<div class="card-crop card overflow-hidden">
+    <div class="h-36 bg-gradient-to-br from-green-800 to-green-600 relative flex items-end p-4" style="background:linear-gradient(135deg, ${c.color}22, ${c.color}44)">
+      <div class="w-full">
+        <span class="category-chip text-white" style="background:${c.color}">${c.category}</span>
+        <h3 class="font-display font-700 text-gray-900 text-base mt-2">${c.name}</h3>
+      </div>
+    </div>
+    <div class="p-5">
+      <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+        <div><div class="text-gray-400 text-xs">Drought Score</div><div class="font-700 text-green-700">${c.droughtScore}/100</div></div>
+        <div><div class="text-gray-400 text-xs">Dry Days</div><div class="font-700">${c.survivalDryDays} days</div></div>
+        <div><div class="text-gray-400 text-xs">Yield/acre</div><div class="font-700">${c.yieldPerAcre}</div></div>
+        <div><div class="text-gray-400 text-xs">Maturity</div><div class="font-700">${c.maturityDays} days</div></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="text-green-700 font-700">UGX ${c.seedPricePerKg.toLocaleString()}/kg</div>
+        <a href="farmer-dashboard.html?crop=${c.id}" class="btn btn-primary btn-sm">Order</a>
+      </div>
+    </div>
+  </div>`;
+});
+
+// Districts
+const dg = document.getElementById('districts-grid');
+const regionColors = { Karamoja: '#ef4444', Teso: '#f59e0b', Lango: '#3b82f6', Acholi: '#8b5cf6', Central: '#10b981' };
+db.districts.forEach(d => {
+  const color = regionColors[d.region] || '#6b7280';
+  dg.innerHTML += `<div class="district-card">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-white font-700 text-sm">${d.name}</span>
+      <span class="badge" style="background:${color}22;color:${color}">${d.region}</span>
+    </div>
+    <div class="drought-meter mb-2">
+      <div class="drought-meter-fill" style="width:${(d.droughtScore/30)*100}%"></div>
+    </div>
+    <div class="flex items-center justify-between text-xs text-white/50">
+      <span>Drought: ${d.droughtScore}/30</span>
+      <span>${d.rainfall}mm rain</span>
+    </div>
+  </div>`;
+});
+
+// Steps
+const steps = [
+  { num: '01', title: 'Register & set your district', desc: 'Create your account in under 2 minutes. Tell us your district and we personalise everything for your local conditions.', icon: 'user-plus' },
+  { num: '02', title: 'Get AI crop recommendations', desc: 'Our engine analyses your district\'s drought risk, soil type, and rainfall patterns to recommend the best crops for your season.', icon: 'brain-circuit' },
+  { num: '03', title: 'Compare & order certified seeds', desc: 'Browse verified seed traders, compare prices and ratings, and order with MTN MoMo or Airtel Money.', icon: 'shopping-bag' },
+  { num: '04', title: 'Track delivery & get alerts', desc: 'Watch your delivery on the map, receive weather warnings, planting reminders, and harvest tips — all on your phone.', icon: 'truck' },
+];
+const sl = document.getElementById('steps-list');
+steps.forEach((s,i) => {
+  sl.innerHTML += `<div class="flex gap-6 items-start animate-fadeUp" style="animation-delay:${i*0.1}s">
+    <div class="flex-shrink-0">
+      <div class="w-14 h-14 rounded-2xl bg-green-900 text-green-400 flex items-center justify-center">
+        <i data-lucide="${s.icon}" class="w-6 h-6"></i>
+      </div>
+    </div>
+    <div class="pt-1">
+      <div class="text-green-600 font-800 text-xs mb-1">${s.num}</div>
+      <h3 class="font-display font-700 text-gray-900 text-xl mb-2">${s.title}</h3>
+      <p class="text-gray-500 leading-relaxed">${s.desc}</p>
+    </div>
+  </div>`;
+});
+
+// Impact Stats
+const impacts = [
+  { value: '12,847', label: 'Farmers Registered', icon: 'users', color: 'text-green-700' },
+  { value: '34,500', label: 'Hectares Impacted', icon: 'map', color: 'text-amber-700' },
+  { value: '1,240t', label: 'CO₂ Equivalent Saved', icon: 'leaf', color: 'text-blue-700' },
+  { value: '67%', label: 'Adoption Rate', icon: 'trending-up', color: 'text-purple-700' },
+];
+const is = document.getElementById('impact-stats');
+impacts.forEach(s => {
+  is.innerHTML += `<div class="card p-6 text-center">
+    <i data-lucide="${s.icon}" class="w-8 h-8 ${s.color} mx-auto mb-3"></i>
+    <div class="font-display text-3xl font-800 text-gray-900 mb-1">${s.value}</div>
+    <div class="text-gray-500 text-sm font-600">${s.label}</div>
+  </div>`;
+});
+
+// User Types
+const userTypes = [
+  { title: 'Farmers', desc: 'Register, get recommendations, order seeds, track deliveries, receive alerts.', href: 'farmer-dashboard.html', icon: 'tractor', color: 'bg-green-50 text-green-700', btn: 'Farmer Dashboard' },
+  { title: 'Admins', desc: 'Manage crops, users, orders, deliveries, analytics, and notifications.', href: 'admin.html', icon: 'shield', color: 'bg-blue-50 text-blue-700', btn: 'Admin Panel' },
+  { title: 'Traders', desc: 'List seeds, manage inventory, receive orders, process payments.', href: 'marketplace.html', icon: 'store', color: 'bg-amber-50 text-amber-700', btn: 'Marketplace' },
+  { title: 'Delivery Personnel', desc: 'View routes, update delivery status, navigate to farmers.', href: 'delivery.html', icon: 'truck', color: 'bg-red-50 text-red-700', btn: 'Delivery Board' },
+  { title: 'Investors & NGOs', desc: 'Analytics dashboard with adoption rates, impact metrics, revenue reports.', href: 'investor.html', icon: 'bar-chart-2', color: 'bg-purple-50 text-purple-700', btn: 'Investor View' },
+  { title: 'Government Agencies', desc: 'District-level drought maps, farmer data, policy planning tools.', href: 'investor.html', icon: 'landmark', color: 'bg-teal-50 text-teal-700', btn: 'Government View' },
+];
+const ut = document.getElementById('user-types');
+userTypes.forEach(u => {
+  ut.innerHTML += `<a href="${u.href}" class="card p-6 text-left hover:no-underline block">
+    <div class="w-12 h-12 rounded-xl ${u.color} flex items-center justify-center mb-4">
+      <i data-lucide="${u.icon}" class="w-5 h-5"></i>
+    </div>
+    <h3 class="font-display font-700 text-gray-900 text-lg mb-2">${u.title}</h3>
+    <p class="text-gray-500 text-sm mb-4 leading-relaxed">${u.desc}</p>
+    <span class="text-green-700 font-600 text-sm flex items-center gap-1">${u.btn} <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
+  </a>`;
+});
+
+lucide.createIcons();
+</script>
+</body>
+</html>
